@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAMIREZ & Ramírez — Pickletarian War Room</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --fg: #e8e8e8;
+    --accent: #c9a227;
+    --accent2: #27ae60;
+    --danger: #c0392b;
+    --border: #2a2a2a;
+    --card: #161616;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1, h2, h3 { color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.25rem; margin-top: 0; }
+  h3 { font-size: 1.05rem; border-bottom: none; margin-bottom: 6px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 0.8rem; color: #999; margin-bottom: 4px; }
+  input, textarea, select {
+    width: 100%;
+    padding: 9px;
+    background: #1f1f1f;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    border-radius: 4px;
+    font-size: 0.92rem;
+  }
+  textarea { min-height: 90px; font-family: 'Courier New', monospace; }
+  button {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 11px 20px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    margin: 4px 4px 4px 0;
+  }
+  button:hover { background: #e0b830; }
+  button.secondary { background: #333; color: #fff; }
+  button.secondary:hover { background: #444; }
+  button.danger { background: var(--danger); color: #fff; }
+  .output {
+    background: #0a0a0a;
+    border: 1px solid var(--accent);
+    padding: 18px;
+    margin-top: 16px;
+    white-space: pre-wrap;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    max-height: 600px;
+    overflow-y: auto;
+    border-radius: 4px;
+  }
+  .nav { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .nav button { background: #222; color: #ccc; }
+  .nav button.active { background: var(--accent); color: #000; }
+  .warning {
+    background: #2a1414;
+    border-left: 4px solid var(--danger);
+    padding: 12px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+  }
+  .fact {
+    background: #142414;
+    border-left: 4px solid var(--accent2);
+    padding: 12px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+  }
+  .fee-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.85rem; }
+  .fee-table th, .fee-table td { border: 1px solid var(--border); padding: 7px; text-align: left; }
+  .fee-table th { background: #222; color: var(--accent); }
+  .hidden { display: none; }
+  .small { font-size: 0.78rem; color: #888; }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    margin-left: 6px;
+  }
+  .step {
+    background: #1a1a1a;
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .log-entry {
+    background: #111;
+    border: 1px solid var(--border);
+    padding: 10px;
+    margin: 8px 0;
+    font-size: 0.82rem;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>⚖️ RAMIREZ &amp; Ramírez <span class="badge">ATTORNEYS IN FACT — NOT FICTION</span></h1>
+<p class="small">Pickletarian War Room — Legal Experiment Documentation System</p>
+
+<div class="warning">
+<strong>⚠️ REALITY CHECK:</strong> The Williams &amp; Williams framework (sole proprietorship as separate entity, attorney-in-fact without bar license, Fee Schedule as self-executing contract) has been consistently rejected by courts. This app is a <strong>documentation and simulation tool</strong> for your legal experiment. It does not guarantee success. Filing fees: Winnebago County Circuit Court $343 + $15; Federal N.D. Ill. $411. Use Certified Mail + Return Receipt (PS Form 3811) for all mailings.
+</div>
+
+<div class="nav">
+  <button class="active" onclick="showTab('concepts', event)">1. Concepts</button>
+  <button onclick="showTab('case', event)">2. Case Data</button>
+  <button onclick="showTab('circuit', event)">3. Circuit Complaint</button>
+  <button onclick="showTab('federal', event)">4. Federal §1983</button>
+  <button onclick="showTab('fees', event)">5. Fee Schedule</button>
+  <button onclick="showTab('nomoney', event)">6. No Money? File Anyway</button>
+  <button onclick="showTab('scripts', event)">7. Scripts &amp; Letters</button>
+  <button onclick="showTab('mailing', event)">8. Mailing Log</button>
+</div>
+
+<!-- TAB 1: CONCEPTS -->
+<div id="tab-concepts" class="card">
+<h2>Williams &amp; Williams Framework — Core Concepts</h2>
+
+<h3>1. The Sole Proprietorship</h3>
+<p>Under this framework, <strong>RAMIRO E. RAMIREZ®</strong> is a sole proprietorship — a legal fiction, a "person" in commerce. The living man, <strong>Ramiro Ezléo Ramirez</strong>, is the <strong>owner</strong> and <strong>attorney-in-fact</strong>. The sole proprietorship is the entity that interfaces with courts and commerce.</p>
+
+<h3>2. Attorney-in-Fact vs. Attorney-at-Law</h3>
+<p>An <strong>attorney-in-fact</strong> is a private agent acting under a power of attorney. An <strong>attorney-at-law</strong> is a licensed bar member. The framework argues that representing one's own sole proprietorship does not require a bar license because the owner and the sole proprietorship are the same "person" in commerce.</p>
+
+<h3>3. Trust Property</h3>
+<p>Property held by a trust (RER TRUST) is not "owned" by the individual. The trustee holds legal title for the trust. The framework argues that trust property is not subject to commercial enforcement because the trust is not engaged in commerce.</p>
+
+<h3>4. The Fee Schedule</h3>
+<p>A document listing "fees" for violations of rights. The framework treats it as a <strong>self-executing contract</strong>: by violating the listed prohibitions, the violator "agrees" to pay the associated fee.</p>
+
+<h3>5. The Legal Experiment</h3>
+<p>This is not a conventional legal strategy. It is a <strong>documented test</strong> of whether courts will engage with these arguments. The goal is to create a complete record: complaint → filing → response → ruling.</p>
+
+<h3>6. Name Format</h3>
+<p>All documents use: <strong>Ramiro Ezléo Ramirez</strong> / <strong>Ramiro E Ramirez</strong> / <strong>Ramiro Ramirez</strong> — no hyphens, no colons.</p>
+</div>
+
+<!-- TAB 2: CASE DATA -->
+<div id="tab-case" class="card hidden">
+<h2>Case Data (Pre-Filled)</h2>
+<div class="grid">
+  <div><label>Plaintiff (Sole Proprietorship)</label><input id="plaintiff" value="RAMIRO E. RAMIREZ®"></div>
+  <div><label>Owner / Attorney-in-Fact</label><input id="owner" value="Ramiro Ezléo Ramirez"></div>
+  <div><label>Trust</label><input id="trust" value="RER TRUST"></div>
+  <div><label>Trustee</label><input id="trustee" value="Ramiro Ezléo Ramirez"></div>
+  <div><label>Defendant Officer</label><input id="officer" value="Officer Sterling Walker (ID 3595)"></div>
+  <div><label>Defendant Municipality</label><input id="city" value="City of Rockford"></div>
+  <div><label>Defendant Agency</label><input id="agency" value="Rockford Police Department"></div>
+  <div><label>Vehicle</label><input id="vehicle" value="2006 Lexus, IL Plate EB41194, VIN JTJBT20X960107417"></div>
+  <div><label>Date of Incident</label><input id="date" value="December 22, 2026"></div>
+  <div><label>Time</label><input id="time" value="11:57 PM"></div>
+  <div><label>Location</label><input id="location" value="Buckley Dr &amp; E State St, Rockford, Winnebago County, Illinois"></div>
+  <div><label>Amount Paid for Recovery</label><input id="amount" value="$900.00"></div>
+  <div><label>Children Present</label><input id="children" value="ages 12, 13, and 18"></div>
+  <div><label>Citation Numbers</label><input id="citations" value="10595962, 10595963, 10595964"></div>
+</div>
+<button onclick="saveData()">Save Data</button>
+<p class="small" id="save-status"></p>
+</div>
+
+<!-- TAB 3: CIRCUIT COMPLAINT -->
+<div id="tab-circuit" class="card hidden">
+<h2>Circuit Court Complaint (Winnebago County)</h2>
+<p class="small">Filing fee: $343.00 + $15.00 court services fee. File at: Winnebago County Courthouse, 400 W State Street, Rockford, IL 61101.</p>
+<button onclick="generateCircuit()">Generate Complaint</button>
+<button class="secondary" onclick="copyOutput('circuit-output')">Copy to Clipboard</button>
+<div id="circuit-output" class="output"></div>
+</div>
+
+<!-- TAB 4: FEDERAL COMPLAINT -->
+<div id="tab-federal" class="card hidden">
+<h2>Federal §1983 Complaint (N.D. Ill., Western Division)</h2>
+<p class="small">Filing fee: $411.00. File at: U.S. District Court, Northern District of Illinois, Western Division, 327 S. Main Street, Rockford, IL 61101.</p>
+<button onclick="generateFederal()">Generate Complaint</button>
+<button class="secondary" onclick="copyOutput('federal-output')">Copy to Clipboard</button>
+<div id="federal-output" class="output"></div>
+</div>
+
+<!-- TAB 5: FEE SCHEDULE -->
+<div id="tab-fees" class="card hidden">
+<h2>Fee Schedule (Reference)</h2>
+<table class="fee-table">
+  <tr><th>Prohibited Action</th><th>Associated Fee</th></tr>
+  <tr><td>Violation of RIGHT TO TRAVEL in private capacity</td><td>$100,000.00 per minute</td></tr>
+  <tr><td>Violation of 18 U.S.C. § 1001 (false/fictitious language)</td><td>$150,000.00 per occurrence</td></tr>
+  <tr><td>Violation of 18 U.S.C. § 242 (deprivation of rights under color of law)</td><td>$150,000.00 per occurrence</td></tr>
+  <tr><td>Violation of 18 U.S.C. § 241 (conspiracy against rights)</td><td>$150,000.00 per occurrence</td></tr>
+  <tr><td>Trespass Armed</td><td>$100,000.00 per occurrence</td></tr>
+  <tr><td>Trespass Unarmed</td><td>$50,000.00 per occurrence</td></tr>
+  <tr><td>Detainment or Arrest</td><td>$1,000,000.00 per occurrence</td></tr>
+  <tr><td>Detainment without lawful contract</td><td>$5,000.00 per day</td></tr>
+  <tr><td>Damage to personal property</td><td>5x item value + $30,000.00 per item</td></tr>
+  <tr><td>Seizure of electronic devices</td><td>5x item value + $25,000.00 per item per day</td></tr>
+</table>
+<p class="small">This table is for reference. The Fee Schedule is not a legally enforceable contract in any court.</p>
+</div>
+
+<!-- TAB 6: NO MONEY? FILE ANYWAY -->
+<div id="tab-nomoney" class="card hidden">
+<h2>No Money? File Anyway</h2>
+
+<h3>Step 1: Get SNAP Proof (Notice of Decision)</h3>
+<div class="step">1. Online: log in to <strong>abe.illinois.gov</strong> → Manage My Case → print Food Assistance approval notice.</div>
+<div class="step">2. Phone: call IDHS <strong>1-800-843-6154</strong> → request "Notice of Decision" mailed to you.</div>
+<div class="step">3. In person: go to nearest IDHS Family Community Resource Center with photo ID → request "Proof of Receipt of Program Benefits".</div>
+<p class="small">Document must show your name, SNAP program, approval date, validity period.</p>
+
+<h3>Step 2: State Court Fee Waiver (Winnebago County)</h3>
+<div class="step">Winnebago County Courthouse, 400 W State Street, Room 304 (law library), Rockford, IL 61101. Phone: 815-319-4526.</div>
+<div class="step">Forms: (1) Application for Waiver of Court Fees; (2) Winnebago County Supplement Form; (3) Order on Application for Waiver of Court Fees.</div>
+<div class="step">Check <strong>"SNAP (Food Stamps)"</strong> in Section 3 → skip Section 4 income/expense → sign.</div>
+<div class="step">File with Circuit Clerk + attach SNAP proof. Judge issues Order for Waiver of Court Fees, valid 1 year.</div>
+
+<h3>Step 3: Federal IFP Application (N.D. Ill. Western Division)</h3>
+<div class="step">File at: U.S. District Court, Northern District of Illinois, Western Division, 327 S. Main Street, Rockford, IL 61101.</div>
+<div class="step">Forms: Application to Proceed Without Prepaying Fees or Costs / Financial Affidavit (Non-Prisoner Case).</div>
+<div class="step">Answer every question: employment, income, cash/bank accounts, assets, dependents, debts. List SNAP under "Other sources of income." Attach SNAP proof.</div>
+<div class="step">Submit original + one copy for judge, together with the complaint.</div>
+
+<h3>Step 4: Certified Mail + Green Card (PS Form 3811)</h3>
+<div class="step">Purchase <strong>Return Receipt at time of mailing</strong> — cannot buy after mailing.</div>
+<div class="step">Hardcopy PS Form 3811 (Green Card) returns by mail with recipient signature.</div>
+<div class="step">Keep: (1) mailing receipt; (2) returned green card or electronic record; (3) copy of documents sent.</div>
+</div>
+
+<!-- TAB 7: SCRIPTS & LETTERS -->
+<div id="tab-scripts" class="card hidden">
+<h2>Scripts &amp; Letters</h2>
+
+<h3>OPS Phone Script (779-500-6900)</h3>
+<div class="output" id="script-ops">"Hello, my name is Ramiro Ezléo Ramirez. I need to file a formal misconduct complaint against Officer Sterling Walker, ID 3595, for an incident on December 22, 2026, at Buckley Dr &amp; E State St. I was forced to surrender my vehicle keys under threat of force, my minor children were present, and my vehicle was impounded. I have already sent a written complaint by email. Can you confirm receipt and give me a complaint tracking number?"
+
+If they say "traffic citations are handled in court":
+"I understand that. But my complaint is not about whether the citation should have been issued. It is about the officers' conduct during the seizure — the threat of force, the presence of minor children, and the fact that they admitted seeing another vehicle speeding past but chose to detain me instead. That is a misconduct issue, not a traffic issue."
+
+If they say "you need to come in person":
+"I will come to the Records Department at District 3 with my photo ID for the body camera footage request. But I need to confirm today that the footage is being preserved. Can you flag this incident for preservation now?"</div>
+
+<h3>Evidence Preservation Letter</h3>
+<button onclick="generatePreservation()">Generate Letter</button>
+<div class="output" id="preservation-output"></div>
+
+<h3>FOIA Request</h3>
+<button onclick="generateFOIA()">Generate FOIA</button>
+<div class="output" id="foia-output"></div>
+</div>
+
+<!-- TAB 8: MAILING LOG -->
+<div id="tab-mailing" class="card hidden">
+<h2>Mailing Log (Certified Mail + Green Card)</h2>
+<div class="grid">
+  <div><label>Date Mailed</label><input id="mail-date" placeholder="12/24/2026"></div>
+  <div><label>Recipient</label><input id="mail-recipient" placeholder="Rockford PD Records"></div>
+  <div><label>Tracking Number</label><input id="mail-tracking" placeholder="RF 394 153 916 US"></div>
+  <div><label>Document Sent</label><input id="mail-doc" placeholder="Evidence Preservation Letter"></div>
+</div>
+<button onclick="addMailEntry()">Add Entry</button>
+<button class="danger" onclick="clearMailLog()">Clear Log</button>
+<div id="mail-log"></div>
+</div>
+
+</div>
+
+<script>
+// Tab switching
+function showTab(name, ev) {
+  document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  if (ev && ev.target) ev.target.classList.add('active');
+}
+
+// Save data
+function saveData() {
+  const data = {};
+  ['plaintiff','owner','trust','trustee','officer','city','agency','vehicle','date','time','location','amount','children','citations'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data[id] = el.value;
+  });
+  localStorage.setItem('ramirezCase', JSON.stringify(data));
+  document.getElementById('save-status').textContent = '✓ Data saved locally.';
+}
+
+// Load data
+function loadData() {
+  const saved = localStorage.getItem('ramirezCase');
+  if (saved) {
+    const data = JSON.parse(saved);
+    Object.keys(data).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = data[id];
+    });
+  }
+}
+
+function getData() {
+  const d = {};
+  ['plaintiff','owner','trust','trustee','officer','city','agency','vehicle','date','time','location','amount','children','citations'].forEach(id => {
+    const el = document.getElementById(id);
+    d[id] = el ? el.value : '';
+  });
+  return d;
+}
+
+// Circuit complaint
+function generateCircuit() {
+  const d = getData();
+  const text = `IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT
+WINNEBAGO COUNTY, ILLINOIS
+
+${d.plaintiff} (SOLE PROPRIETORSHIP),
+by and through ${d.owner}, Attorney-in-Fact
+                    Plaintiff,
+v.
+${d.officer}, ${d.city}, and ${d.agency}
+                    Defendants.
+
+Case No.: [Clerk assigns]
+
+COMPLAINT FOR DECLARATORY AND MONETARY RELIEF
+
+I. JURISDICTION AND VENUE
+1. This Court has jurisdiction pursuant to the Constitution and Laws of the State of Illinois.
+2. Venue is proper in Winnebago County because the events occurred at ${d.location}.
+
+II. PARTIES
+3. Plaintiff ${d.plaintiff} is a sole proprietorship, a legal fiction, represented by its owner and attorney-in-fact, ${d.owner}, a living man.
+4. Defendant ${d.officer} is a sworn officer of the ${d.agency}, acting under color of law.
+5. Defendant ${d.city} is a municipal corporation.
+6. Defendant ${d.agency} is an agency of ${d.city}.
+
+III. STATEMENT OF FACTS
+7. On or about ${d.date}, at approximately ${d.time}, Plaintiff's vehicle, a ${d.vehicle}, was seized by Defendant ${d.officer}.
+8. The vehicle is the property of ${d.trust}, and Plaintiff ${d.owner} is the Trustee. The vehicle is not engaged in commerce.
+9. Plaintiff informed Defendant ${d.officer} that the vehicle was trust property and that Plaintiff was not engaged in commerce.
+10. Defendant ${d.officer} ignored this notice, labeled Plaintiff a "sovereign citizen," and seized the vehicle by threat of force and duress.
+11. Plaintiff's minor children (${d.children}) were present and witnessed the seizure.
+12. Defendant ${d.officer} admitted observing another vehicle speeding and running a red light, but continued to detain Plaintiff.
+13. Plaintiff was forced to pay ${d.amount} to recover the vehicle.
+
+IV. CAUSES OF ACTION
+
+COUNT I – UNLAWFUL SEIZURE (Fourth Amendment)
+14. Defendants seized Plaintiff's property without probable cause or lawful authority.
+15. Defendants' conduct violated Plaintiff's right to be free from unreasonable seizures.
+
+COUNT II – DEPRIVATION OF PROPERTY WITHOUT DUE PROCESS
+16. Defendants deprived Plaintiff of property without notice or hearing.
+
+COUNT III – COLOR OF LAW VIOLATION (18 U.S.C. § 242)
+17. Defendants, acting under color of law, willfully deprived Plaintiff of rights protected by the Constitution.
+
+V. PRAYER FOR RELIEF
+WHEREFORE, Plaintiff requests:
+a. Declaratory judgment that Defendants' actions were unlawful;
+b. Compensatory damages of ${d.amount} for tow and recovery;
+c. Damages of $150,000.00 per occurrence for violations of 18 U.S.C. § 242 as per the attached Fee Schedule;
+d. Punitive damages;
+e. Costs and fees.
+
+Respectfully submitted,
+
+By: /s/ ${d.owner}
+${d.owner}, Attorney-in-Fact for ${d.plaintiff}
+[Address]
+[Phone]
+[Email]`;
+  document.getElementById('circuit-output').textContent = text;
+}
+
+// Federal complaint
+function generateFederal() {
+  const d = getData();
+  const text = `UNITED STATES DISTRICT COURT
+NORTHERN DISTRICT OF ILLINOIS
+WESTERN DIVISION
+
+${d.plaintiff} (SOLE PROPRIETORSHIP),
+by and through ${d.owner}, Attorney-in-Fact
+                    Plaintiff,
+v.
+${d.officer}, ${d.city}, and ${d.agency}
+                    Defendants.
+
+Case No.: [Clerk assigns]
+
+COMPLAINT UNDER 42 U.S.C. § 1983
+
+I. JURISDICTION
+1. Jurisdiction is invoked under 28 U.S.C. § 1331 and 42 U.S.C. § 1983.
+
+II. PARTIES
+2. Plaintiff ${d.plaintiff} is a sole proprietorship, a legal fiction, owned by ${d.owner}, a living man.
+3. Defendant ${d.officer} is a sworn officer of the ${d.agency}, sued in his individual capacity.
+4. Defendant ${d.city} is a municipal entity.
+
+III. STATEMENT OF CLAIM
+5. On ${d.date}, Defendant ${d.officer} seized Plaintiff's vehicle, a ${d.vehicle}.
+6. Plaintiff informed Defendant ${d.officer} that the vehicle was trust property and not engaged in commerce.
+7. Defendant ${d.officer} ignored this notice and seized the vehicle by threat of force.
+8. Plaintiff's minor children (${d.children}) witnessed the seizure.
+9. Defendant ${d.officer} admitted seeing another vehicle speeding and running a red light, but detained Plaintiff instead.
+10. Plaintiff paid ${d.amount} to recover the vehicle.
+
+IV. CAUSES OF ACTION
+
+COUNT I – FOURTH AMENDMENT VIOLATION
+11. Defendants seized Plaintiff's property without probable cause.
+
+COUNT II – FOURTEENTH AMENDMENT DUE PROCESS VIOLATION
+12. Defendants deprived Plaintiff of property without due process.
+
+COUNT III – MONELL LIABILITY
+13. Defendant ${d.city} has a policy or practice of seizing trust property without lawful authority.
+
+V. PRAYER FOR RELIEF
+WHEREFORE, Plaintiff requests:
+a. Compensatory damages of ${d.amount} for tow and recovery;
+b. Damages of $150,000.00 per occurrence for violations of 18 U.S.C. § 242 as per the attached Fee Schedule;
+c. Punitive damages;
+d. Attorney's fees and costs under 42 U.S.C. § 1988.
+
+Respectfully submitted,
+
+By: /s/ ${d.owner}
+${d.owner}, Attorney-in-Fact for ${d.plaintiff}
+[Address]
+[Phone]
+[Email]`;
+  document.getElementById('federal-output').textContent = text;
+}
+
+// Preservation letter
+function generatePreservation() {
+  const d = getData();
+  const text = `EVIDENCE PRESERVATION LETTER
+
+Date: ${d.date}
+
+To: ${d.agency} Records Division
+District 3, 557 S New Towne Drive
+Rockford, IL 61107
+
+Re: Preservation of Body Camera and Dashcam Footage — Incident of ${d.date} — ${d.officer}
+
+I, ${d.owner}, Trustee of ${d.trust}, am the subject of the police encounter on ${d.date}, at approximately ${d.time}, at ${d.location}. I have filed a formal misconduct complaint with the Office of Professional Standards regarding this encounter.
+
+Pursuant to 50 ILCS 706/10-20(7)(B), this encounter is flagged because: (i) a formal complaint has been filed; and (iv) the encounter resulted in a detention and an arrest.
+
+Under 50 ILCS 706/10-20(7)(C), any recording relating to a flagged encounter shall not be altered or destroyed prior to 2 years after the recording was flagged. I demand that you preserve:
+
+1. All body-worn camera footage from all officers present, including ${d.officer};
+2. All in-car dashcam footage from all patrol vehicles present;
+3. CAD (Computer Aided Dispatch) records and incident reports for this incident;
+4. Names and badge numbers of all officers involved.
+
+This letter constitutes formal notice. Destruction of footage after notice may constitute spoliation of evidence.
+
+Respectfully,
+${d.owner}, Trustee of ${d.trust}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com`;
+  document.getElementById('preservation-output').textContent = text;
+}
+
+// FOIA
+function generateFOIA() {
+  const d = getData();
+  const text = `FOIA REQUEST
+
+Date: ${d.date}
+
+To: ${d.agency} Records Division
+District 3, 557 S New Towne Drive
+Rockford, IL 61107
+
+Requested Records:
+1. All in-car dashcam footage from all patrol vehicles present at the scene on ${d.date}, at approximately ${d.time}, at ${d.location};
+2. CAD (Computer Aided Dispatch) records and incident reports for this incident;
+3. Names and badge numbers of all officers involved;
+4. All body-worn camera footage from all officers present, to the extent disclosable under 50 ILCS 706/10-20(b) as the subject of the encounter.
+
+Requester: ${d.owner}, Trustee of ${d.trust}
+Address: 1022 Saint Andrews Way, Rockford, IL 61107
+Phone: 815-558-8858
+Email: Ramiro@RamiroRamirez.com
+
+I request these records be provided electronically if possible. If fees apply, please inform me in advance.`;
+  document.getElementById('foia-output').textContent = text;
+}
+
+// Copy
+function copyOutput(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    alert('Copied to clipboard.');
+  });
+}
+
+// Mailing log
+function addMailEntry() {
+  const date = document.getElementById('mail-date').value;
+  const recipient = document.getElementById('mail-recipient').value;
+  const tracking = document.getElementById('mail-tracking').value;
+  const doc = document.getElementById('mail-doc').value;
+  if (!date || !recipient) { alert('Enter at least date and recipient.'); return; }
+  const log = JSON.parse(localStorage.getItem('ramirezMailLog') || '[]');
+  log.push({ date, recipient, tracking, doc });
+  localStorage.setItem('ramirezMailLog', JSON.stringify(log));
+  renderMailLog();
+  document.getElementById('mail-date').value = '';
+  document.getElementById('mail-recipient').value = '';
+  document.getElementById('mail-tracking').value = '';
+  document.getElementById('mail-doc').value = '';
+}
+
+function renderMailLog() {
+  const log = JSON.parse(localStorage.getItem('ramirezMailLog') || '[]');
+  const container = document.getElementById('mail-log');
+  if (!log.length) { container.innerHTML = '<p class="small">No entries yet.</p>'; return; }
+  container.innerHTML = log.map((e, i) => `
+    <div class="log-entry">
+      <strong>${e.date}</strong> — ${e.recipient}<br>
+      Tracking: ${e.tracking || 'N/A'}<br>
+      Document: ${e.doc || 'N/A'}
+    </div>
+  `).join('');
+}
+
+function clearMailLog() {
+  if (confirm('Clear mailing log?')) {
+    localStorage.removeItem('ramirezMailLog');
+    renderMailLog();
+  }
+}
+
+// Init
+loadData();
+renderMailLog();
+</script>
+</body>
+</html>
