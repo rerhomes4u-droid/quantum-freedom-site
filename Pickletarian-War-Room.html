@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PICKLETARIAN WAR ROOM — RAMIREZ &amp; Ramírez Classroom Docket</title>
+<style>
+  :root {
+    --bg: #0b0d0f;
+    --panel: #13171b;
+    --panel2: #1a2026;
+    --fg: #e6e9ec;
+    --muted: #98a2ad;
+    --gold: #d4a72c;
+    --red: #d64545;
+    --green: #2e9e5b;
+    --border: #2a323a;
+    --mono: 'Courier New', Courier, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #11161a 0%, #1c242b 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 24px 20px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  header .sub {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 8px 0;
+  }
+  .nav button {
+    background: var(--panel2);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .nav button.active {
+    background: var(--gold);
+    color: #000;
+    border-color: var(--gold);
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .hidden { display: none; }
+  h2 { color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-top: 0; }
+  h3 { color: #f0c75e; margin-top: 22px; }
+  .warning {
+    background: #2a1717;
+    border-left: 4px solid var(--red);
+    padding: 14px;
+    margin: 16px 0;
+    font-size: 0.92rem;
+  }
+  .victory {
+    background: #13261b;
+    border-left: 4px solid var(--green);
+    padding: 14px;
+    margin: 16px 0;
+    font-size: 0.92rem;
+  }
+  .gold-box {
+    background: #262011;
+    border-left: 4px solid var(--gold);
+    padding: 14px;
+    margin: 16px 0;
+    font-size: 0.92rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    background: #0f1316;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    border-radius: 4px;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  textarea { min-height: 90px; font-family: var(--mono); font-size: 0.84rem; }
+  button.action {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 11px 20px;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 6px 6px 6px 0;
+    font-size: 0.92rem;
+  }
+  button.action:hover { background: #e6bc3e; }
+  button.secondary {
+    background: var(--panel2);
+    color: var(--fg);
+    border: 1px solid var(--border);
+  }
+  .output {
+    background: #080a0c;
+    border: 1px solid var(--gold);
+    padding: 18px;
+    margin-top: 14px;
+    white-space: pre-wrap;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    max-height: 620px;
+    overflow-y: auto;
+    border-radius: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--panel2); color: var(--gold); }
+  .small { font-size: 0.8rem; color: var(--muted); }
+  .mono { font-family: var(--mono); }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .tag-red { background: #4a1e1e; color: #ff9b9b; }
+  .tag-gold { background: #3d3214; color: #f5d57a; }
+  .tag-green { background: #163a23; color: #8ee0a8; }
+  .step {
+    border-left: 3px solid var(--gold);
+    padding-left: 14px;
+    margin: 16px 0;
+  }
+  .step-num {
+    color: var(--gold);
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚔️ PICKLETARIAN WAR ROOM</h1>
+  <div class="sub">RAMIREZ &amp; Ramírez — CLASSROOM DOCKET — RAMIRO E. RAMIREZ® / RER TRUST / ILLINOISIAN BY BIRTH</div>
+</header>
+
+<div class="container">
+
+<div class="warning">
+  <strong>CLASSROOM SIMULATION NOTICE:</strong> This War Room is a litigation-training simulator for the Ramirez &amp; Ramírez classroom docket. It builds documents using the Williams &amp; Williams / attorney-in-fact framework for educational mock-ups. Courts have repeatedly rejected these theories; filing them as real litigation can expose the filer to sanctions or vexatious-litigant orders. Every template includes a "Procedural Firewall" to keep the record clean and avoid "sovereign citizen" or frivolous filing labels.
+</div>
+
+<div class="nav">
+  <button class="active" data-tab="brief">01 · War Brief</button>
+  <button data-tab="facts">02 · Docket Facts</button>
+  <button data-tab="harm">03 · Harm Ledger</button>
+  <button data-tab="attacks">04 · Attack Matrix</button>
+  <button data-tab="notice">05 · Notice History</button>
+  <button data-tab="documents">06 · Document Generator</button>
+  <button data-tab="service">07 · Service &amp; Bonds</button>
+  <button data-tab="vex">08 · Vexatious Firewall</button>
+  <button data-tab="quiz">09 · Classroom Walkthrough</button>
+</div>
+
+<!-- 01 WAR BRIEF -->
+<div class="card" id="tab-brief">
+  <h2>01 · War Brief: Why We Are Not Rolling Over</h2>
+  <p>They persecuted you, detained a diplomat and three children on State Street at midnight below freezing, stripped the heat source, seized a trust vehicle at gunpoint, and made you pay <strong>$900</strong> to get it back — then let you drive away without a problem. That recovery without resistance is the shakedown evidence. <strong>I GOT MY HARM — now we go after them to the fullest extent of the law.</strong></p>
+
+  <div class="gold-box">
+    <strong>Core Litigation Thesis:</strong> This is not a single traffic stop. It is a <em>repeated pattern of abuse</em> following years of documented notice that the plaintiff is a living Illinoisian by birth, a diplomat of the Amnesty Coalition for Unity (reported with the U.S. Passport Agency), and operating private, non-commercial trust property. The officer called the plaintiff a "sovereign citizen" to bait and discredit him. We do not take the bait. We stand on the 9th Amendment, the passport's lawful-aid-and-protection clause, and personal-capacity §1983 liability.
+  </div>
+
+  <h3>Three Pillars of the Classroom Attack</h3>
+  <div class="step">
+    <div class="step-num">PILLAR 1 — PERSONAL CAPACITY SEPARATION</div>
+    <p>Every named officer — Sterling Walker (ID 3595) and the three patrol-car officers — is sued in <strong>individual capacity</strong>, outside the corporate fiction of the City of Rockford. Personal-capacity suits pierce qualified immunity where clearly established rights are violated and expose the officer's personal assets and bond.</p>
+  </div>
+  <div class="step">
+    <div class="step-num">PILLAR 2 — THE DIPLOMATIC / 9th AMENDMENT NEXUS</div>
+    <p>The U.S. Diplomatic Passport carries the Secretary of State's request to "permit the citizen/national ... to pass without delay or hindrance and in case of need to give all lawful aid and protection." A one-hour roadside detention in sub-freezing weather with three minors, heat removed, and keys demanded three times is the exact opposite of "without delay or hindrance."</p>
+  </div>
+  <div class="step">
+    <div class="step-num">PILLAR 3 — CLEAN RECORD, NO VEXATIOUS LABEL</div>
+    <p>We file only what is procedurally grounded, we serve properly under 735 ILCS 5/2-201 to 2-203, we cite statutes and rules, and we keep the Fee Schedule as an <em>exhibit</em> — not a substitute for law. That is how we deny the other team the "vexatious litigant" and "sovereign citizen" attack.</p>
+  </div>
+
+  <div class="victory">
+    <strong>Classroom Rule #1:</strong> Never attack the judge. The bench is a friend of the record. Attack the conduct, the policy, the individual officer, and the corporate fiction — never the robe.
+  </div>
+</div>
+
+<!-- 02 DOCKET FACTS -->
+<div class="card hidden" id="tab-facts">
+  <h2>02 · Docket Facts &amp; Party Architecture</h2>
+  <p class="small">Edit any field — every generator pulls from this master record.</p>
+
+  <div class="grid">
+    <div><label>Living Man / Attorney-in-Fact</label><input id="f_owner" value="Ramiro-Ezleo :Ramirez"></div>
+    <div><label>Sole Proprietorship (Legal Fiction Plaintiff)</label><input id="f_prop" value="RAMIRO E. RAMIREZ®"></div>
+    <div><label>Trust</label><input id="f_trust" value="RER TRUST"></div>
+    <div><label>Trustee</label><input id="f_trustee" value="Ramiro-Ezleo :Ramirez"></div>
+    <div><label>Trust EIN</label><input id="f_ein" value="99-6307105"></div>
+    <div><label>Diplomatic Status</label><input id="f_diplomat" value="Ambassador at Large, Amnesty Coalition for Unity (reported to U.S. Passport Agency)"></div>
+    <div><label>Primary Officer</label><input id="f_officer" value="Officer Sterling Walker (ID 3595)"></div>
+    <div><label>Additional Officers</label><input id="f_officers2" value="Three unnamed patrol officers in three patrol vehicles (names/badge numbers to be obtained via FOIA/discovery)"></div>
+    <div><label>Municipal Defendant</label><input id="f_city" value="City of Rockford"></div>
+    <div><label>Police Agency</label><input id="f_agency" value="Rockford Police Department"></div>
+    <div><label>Vehicle</label><input id="f_vehicle" value="2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417"></div>
+    <div><label>Incident Date</label><input id="f_date" value="December 22, 2026"></div>
+    <div><label>Incident Time</label><input id="f_time" value="11:57 PM"></div>
+    <div><label>Location</label><input id="f_loc" value="Buckley Dr &amp; E State St, Rockford, Winnebago County, Illinois"></div>
+    <div><label>Citations</label><input id="f_cites" value="10595962; 10595963; 10595964"></div>
+    <div><label>Report Number</label><input id="f_report" value="26040156"></div>
+    <div><label>Recovery Payment</label><input id="f_pay" value="$900.00"></div>
+    <div><label>Children Present</label><input id="f_kids" value="Three minor children, ages 12, 13, and 18"></div>
+    <div><label>Weather</label><input id="f_weather" value="Sub-freezing, midnight, below 32°F"></div>
+    <div><label>Prior Case Number (2023-2024)</label><input id="f_prior" value="2023TR6497 / 24TR7048"></div>
+  </div>
+
+  <button class="action" onclick="saveFacts()">Save Master Record</button>
+  <span class="small" id="saveMsg"></span>
+
+  <h3>Party Separation Diagram</h3>
+  <table>
+    <tr><th>Entity</th><th>Status</th><th>Role in Classroom Docket</th></tr>
+    <tr><td>Ramiro-Ezleo :Ramirez</td><td>Living man, Illinoisian by birth, diplomat</td><td>Attorney-in-fact; capacity to sue on behalf of his sole proprietorship</td></tr>
+    <tr><td>RAMIRO E. RAMIREZ®</td><td>Sole proprietorship / commercial fiction</td><td>Named Plaintiff</td></tr>
+    <tr><td>RER TRUST</td><td>Private express trust, EIN 99-6307105</td><td>Holder of trust res (vehicles, titles, assignments)</td></tr>
+    <tr><td>Officer Sterling Walker (ID 3595)</td><td>Sworn officer, individual</td><td>Defendant in personal capacity</td></tr>
+    <tr><td>Three patrol officers</td><td>Sworn officers, individuals</td><td>Defendants in personal capacity (to be named after footage)</td></tr>
+    <tr><td>City of Rockford</td><td>Municipal corporation</td><td>Monell defendant</td></tr>
+    <tr><td>Rockford Police Department</td><td>Non-suable agency in Illinois</td><td><span class="tag tag-red">DO NOT SERVE</span> Name for pattern/record only</td></tr>
+  </table>
+</div>
+
+<!-- 03 HARM LEDGER -->
+<div class="card hidden" id="tab-harm">
+  <h2>03 · Harm Ledger — Every Injury, Itemized</h2>
+  <p>“I GOT MY HARM” — this ledger turns the ordeal into provable damages categories for the complaint and the classroom demonstration.</p>
+
+  <table>
+    <tr><th>#</th><th>Harm</th><th>Facts</th><th>Legal Theory</th><th>Valuation Hook</th></tr>
+    <tr>
+      <td>1</td>
+      <td>Unlawful seizure / shakedown of $900</td>
+      <td>Vehicle released without further trouble upon payment; release proves lack of lawful basis for retention</td>
+      <td>Fourth Amendment seizure; unjust enrichment; conversion</td>
+      <td>$900.00 special damages + punitive</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Detention over one hour in sub-freezing midnight</td>
+      <td>Three patrol vehicles; heat source removed; family exposed</td>
+      <td>Fourth Amendment unreasonable duration; deprivation of bodily integrity</td>
+      <td>Per-minute/compensatory</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Harm to three children (ages 12, 13, 18)</td>
+      <td>Witnessed armed detention of parent; believed father might be shot or arrested</td>
+      <td>Fourth/Fourteenth Amendment family association; emotional distress</td>
+      <td>Emotional distress, infliction of trauma</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Loss of heat source / exposure</td>
+      <td>Officer removed keys and vehicle access; family left to fend for themselves on State Street</td>
+      <td>Bodily integrity; cruel exposure; negligence under color of law</td>
+      <td>Physical/emotional damages</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Interference with diplomatic status</td>
+      <td>Diplomatic passport presented with “pass without delay or hindrance” request; detained anyway</td>
+      <td>Federal diplomatic protections; 9th Amendment retained rights; due process</td>
+      <td>Dignitary, statutory, reputational</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Selective enforcement / baiting as “sovereign citizen”</td>
+      <td>Officer admitted another vehicle sped past and ran red light; focused on plaintiff instead; labeled him a sovereign citizen</td>
+      <td>Equal protection; First Amendment; arbitrary targeting</td>
+      <td>Punitive damages</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Threat of force / armed show of force</td>
+      <td>Three police vehicles; officer repeated demand for keys three times</td>
+      <td>Fourth Amendment excessive show of force; duress</td>
+      <td>Punitive</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>Harm to mother / replacement of Lexus</td>
+      <td>Mother harmed; forced to buy replacement resembling taxi; family ridicule</td>
+      <td>Third-party property / emotional harm if pleaded through trust beneficiary</td>
+      <td>Replacement cost + dignitary</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Future risk: planted items, GPS trackers, surveillance</td>
+      <td>Vehicle in police custody overnight; police known for such practices</td>
+      <td>Preservation demand; spoliation; inspection of vehicle</td>
+      <td>Investigative; punitive if proven</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>Pattern / years of harassment despite notice</td>
+      <td>Prior 2023-2024 tickets and filings; repeated stops</td>
+      <td>Monell custom; retaliatory pattern; 9th Amendment standing</td>
+      <td>Pattern damages; injunctive relief</td>
+    </tr>
+  </table>
+
+  <div class="gold-box">
+    <strong>Drafting Rule:</strong> In every complaint, list the $900 as <em>special damages</em> and the child trauma, exposure, diplomatic interference, and pattern as <em>compensatory/punitive</em>. Attach the Fee Schedule as a notice exhibit, not as the cause of action.
+  </div>
+</div>
+
+<!-- 04 ATTACK MATRIX -->
+<div class="card hidden" id="tab-attacks">
+  <h2>04 · The Attack Matrix — Exponential Upgrade</h2>
+  <p>Every possible angle, ranked by classroom impact and record safety. “Aggressive” means thorough, factual, and statute-grounded — not abusive.</p>
+
+  <table>
+    <tr><th>Front</th><th>Attack</th><th>Authority / Mechanic</th><th>Target</th><th>Risk to Clean Record</th></tr>
+    <tr>
+      <td><span class="tag tag-gold">FEDERAL</span></td>
+      <td>42 U.S.C. §1983 personal-capacity suit against Walker and three officers</td>
+      <td>Fourth Amendment seizure/duration/force; Fourteenth Amendment family association; Monell against City</td>
+      <td>Individual assets, bonds, qualified immunity challenge</td>
+      <td>Low if facts specific</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gold">STATE</span></td>
+      <td>Winnebago County civil complaint: conversion, trespass to chattels, replevin theory, unjust enrichment ($900)</td>
+      <td>735 ILCS 5/2-201 et seq.; common law</td>
+      <td>City and individual officers</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gold">STATUTORY</span></td>
+      <td>Impoundment administrative hearing</td>
+      <td>625 ILCS 5/11-208.7; notice within 10 days; hearing within 45 days; stolen/hijacked defense</td>
+      <td>Impoundment, storage fees, $900 refund</td>
+      <td>Medium — statute only recognizes stolen/hijacked; use procedural notice defect</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gold">EVIDENCE</span></td>
+      <td>Flagging and preservation of body-worn camera and dashcam footage from all three vehicles</td>
+      <td>50 ILCS 706/10-20; 90-day floor; 2-year flagged retention; FOIA for dashcam/CAD</td>
+      <td>All officer footage, CAD, dispatch</td>
+      <td>Low — do immediately</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gold">DIPLOMATIC</span></td>
+      <td>Notice of diplomatic passport and request for aid/protection; report interference to Passport Agency/State Dept</td>
+      <td>Passport language; diplomatic note; 9th Amendment retained rights</td>
+      <td>Officer Walker, City, federal record</td>
+      <td>Low — factual notice record</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gold">PATTERN</span></td>
+      <td>Prior notice history (2023-2024 tickets/filings) as evidence of repeated targeting</td>
+      <td>Monell custom/practice; retaliatory animus; 9th Amendment standing</td>
+      <td>City policy, training failure</td>
+      <td>Low if documents attached</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gold">PROCESS</span></td>
+      <td>Subpoena / FOIA for officer oaths of office, bonds, disciplinary history</td>
+      <td>Illinois records law; discovery; public records</td>
+      <td>Officer credibility, bond capacity</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-red">CAUTION</span></td>
+      <td>Challenge officer’s bond or oath as “corporate fiction” nullity</td>
+      <td>Classroom demonstration only — courts reject “corporate fiction” nullity</td>
+      <td>Classroom</td>
+      <td>High if filed as real defense</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-red">CAUTION</span></td>
+      <td>Fee Schedule as self-executing contract</td>
+      <td>Attach as notice exhibit only</td>
+      <td>Record notice</td>
+      <td>High if used as sole cause</td>
+    </tr>
+  </table>
+
+  <div class="victory">
+    <strong>The Bait-and-Clean Rule:</strong> We do NOT call ourselves “sovereign citizens.” We are Illinoisians by birth standing on 9th Amendment retained rights, U.S. diplomatic passport notice, and trust property. When the other side calls us sovereign citizens, the classroom shows how the record defeats the label.
+  </div>
+</div>
+
+<!-- 05 NOTICE HISTORY -->
+<div class="card hidden" id="tab-notice">
+  <h2>05 · Notice History — The Years-Before Paper Trail</h2>
+  <p>This is where the “we told them years ago” argument is documented, so the repeated conduct is not an isolated incident but a pattern against known notice.</p>
+
+  <table>
+    <tr><th>Date</th><th>Document / Event</th><th>Recipient</th><th>Purpose / Notice Given</th></tr>
+    <tr><td>5/19/2024</td><td>Tickets 10423313 &amp; 10423312</td><td>Winnebago County</td><td>Prior traffic enforcement; protest and fee schedule served</td></tr>
+    <tr><td>5/20/2024</td><td>Response letters to People State of Illinois</td><td>400 W State St, Rockford</td><td>Notice: not engaged in commerce; 9th Amendment; no consent; fee schedule</td></tr>
+    <tr><td>2/2/2024 / filed</td><td>Writ of Habeas Corpus challenging venue, 2023TR6497</td><td>Circuit Court Winnebago</td><td>Venue challenge; notice of trust / living man distinction</td></tr>
+    <tr><td>3/6/2024</td><td>RER Trust established (Revocable Trust Agreement)</td><td>—</td><td>Trust res created; EIN 99-6307105</td></tr>
+    <tr><td>3/12/2024</td><td>Minnesota Certificate of Assumed Name / EIN records</td><td>MN Secretary of State</td><td>Assumed name filing for RAMIRO EZLEO RAMIREZ</td></tr>
+    <tr><td>5/20/2024</td><td>24TR7048 filing</td><td>Circuit Court</td><td>Challenge to tickets; fee schedule included</td></tr>
+    <tr><td>12/18/2026</td><td>Certification of Trust notarized</td><td>Notary, Winnebago County</td><td>Trustee authority; trust property declaration</td></tr>
+    <tr><td>12/22/2026</td><td>Incident at Buckley &amp; State; diplomatic passport presented</td><td>Officer Walker</td><td>Oral and documentary notice: trust property, no commerce, diplomatic status</td></tr>
+    <tr><td>12/24/2026</td><td>Evidence preservation letter and complaint filed</td><td>Rockford PD / OPS / City Law</td><td>Notice: flagged footage, complaint, pattern</td></tr>
+  </table>
+
+  <div class="gold-box">
+    <strong>Drafting Instruction:</strong> In the complaint’s “Pattern of Harassment” section, attach these prior notices as Exhibits. The narrative: “Defendants had years of notice; the December 22 seizure was not mistake — it was repetition.”
+  </div>
+</div>
+
+<!-- 06 DOCUMENT GENERATOR -->
+<div class="card hidden" id="tab-documents">
+  <h2>06 · Document Generator — The Full Shabang</h2>
+  <p class="small">Every document pulls from the Master Record (Tab 02). Click generate, copy, and paste into a word processor for the classroom mock filing.</p>
+
+  <div class="grid">
+    <div>
+      <h3>A. Preservation Letter</h3>
+      <button class="action" onclick="genPreserve()">Generate Preservation Letter</button>
+      <button class="action secondary" onclick="copyOut('out_doc')">Copy</button>
+      <div class="output" id="out_doc" style="display:none"></div>
+    </div>
+    <div>
+      <h3>B. FOIA Request</h3>
+      <button class="action" onclick="genFOIA()">Generate FOIA</button>
+      <div class="output" id="out_foia" style="display:none"></div>
+    </div>
+  </div>
+
+  <h3>C. OPS Misconduct Complaint</h3>
+  <button class="action" onclick="genOPS()">Generate OPS Complaint</button>
+  <div class="output" id="out_ops" style="display:none"></div>
+
+  <h3>D. Impoundment Administrative Hearing Request</h3>
+  <button class="action" onclick="genHearing()">Generate Hearing Request</button>
+  <div class="output" id="out_hear" style="display:none"></div>
+
+  <h3>E. Federal §1983 Complaint (N.D. Ill.)</h3>
+  <button class="action" onclick="genFederal()">Generate Federal Complaint</button>
+  <div class="output" id="out_fed" style="display:none"></div>
+
+  <h3>F. State Court Civil Complaint (Winnebago County)</h3>
+  <button class="action" onclick="genState()">Generate State Complaint</button>
+  <div class="output" id="out_state" style="display:none"></div>
+
+  <h3>G. Diplomatic Notice / Cover Letter</h3>
+  <button class="action" onclick="genDiplomatic()">Generate Diplomatic Notice</button>
+  <div class="output" id="out_dip" style="display:none"></div>
+</div>
+
+<!-- 07 SERVICE & BONDS -->
+<div class="card hidden" id="tab-service">
+  <h2>07 · Service, Bonds &amp; Oaths of Office</h2>
+
+  <h3>Proper Service — No Mistakes</h3>
+  <table>
+    <tr><th>Defendant</th><th>Method</th><th>Statute / Rule</th><th>Proof</th></tr>
+    <tr><td>Officer Sterling Walker (ID 3595)</td><td>Personal or abode service</td><td>735 ILCS 5/2-203</td><td>Affidavit of service / sheriff return</td></tr>
+    <tr><td>Three patrol officers</td><td>Personal or abode service after names obtained</td><td>735 ILCS 5/2-203</td><td>Affidavit</td></tr>
+    <tr><td>City of Rockford</td><td>City Clerk or designated agent</td><td>735 ILCS 5/2-211</td><td>Return of service</td></tr>
+    <tr><td>Rockford PD</td><td><strong>Do not serve</strong> — non-suable agency</td><td>Illinois municipal immunity</td><td>N/A</td></tr>
+  </table>
+
+  <div class="gold-box">
+    <strong>Service Discipline:</strong> The other team will look for missed service, wrong agent, or serving a non-suable department. Our record: serve only proper parties, keep green cards and stamped copies.
+  </div>
+
+  <h3>Bonds &amp; Oaths of Office — Aggressive Record Requests</h3>
+  <ul>
+    <li>FOIA / discovery request for the official bond of Officer Walker and each patrol officer if required by local ordinance.</li>
+    <li>Request certified copies of oaths of office and commission records from the City Clerk.</li>
+    <li>Classroom use: show the difference between a lawful inquiry into public records and the rejected “corporate fiction nullity” theory.</li>
+    <li>For the City: request the policy manual on impoundment, body-worn cameras, and diplomatic contacts.</li>
+  </ul>
+
+  <h3>Bond / Fee Reality Check</h3>
+  <ul>
+    <li>Winnebago County civil filing fee: <strong>$343.00 + $15.00 court services</strong> (current schedule) — not $80.</li>
+    <li>Federal civil filing fee (N.D. Ill.): <strong>$400.00</strong>.</li>
+    <li>$900 recovery: plead as special damages; do not confuse with filing fees.</li>
+  </ul>
+</div>
+
+<!-- 08 VEXATIOUS FIREWALL -->
+<div class="card hidden" id="tab-vex">
+  <h2>08 · Vexatious Litigant Firewall</h2>
+  <p>They will call us excessively litigious. We make that impossible with procedure.</p>
+
+  <table>
+    <tr><th>Risk</th><th>Their Attack</th><th>Our Firewall</th></tr>
+    <tr>
+      <td>“Sovereign citizen / frivolous filing”</td>
+      <td>Label the complaint as pseudo-legal</td>
+      <td>Every count cites a real statute: 42 U.S.C. §1983, Fourth Amendment, 625 ILCS 5/11-208.7, 50 ILCS 706/10-20. Fee Schedule attached only as notice exhibit.</td>
+    </tr>
+    <tr>
+      <td>“Vexatious litigant”</td>
+      <td>Point to prior filings</td>
+      <td>Consolidate related claims; seek leave where required; no repetitive baseless motions; document service and notice.</td>
+    </tr>
+    <tr>
+      <td>“Attorney-in-fact unauthorized”</td>
+      <td>Challenge capacity</td>
+      <td>Include Certification of Trust and limited power of attorney; plead in the alternative the living man’s personal claims if capacity is challenged.</td>
+    </tr>
+    <tr>
+      <td>“Attack on judge”</td>
+      <td>Claim judicial bias or disrespect</td>
+      <td>Never name the judge as defendant. Address the court with respect; challenge acts and policies only.</td>
+    </tr>
+    <tr>
+      <td>“Fee schedule is a contract”</td>
+      <td>Mock the document</td>
+      <td>Classroom framing: it is a notice and damages estimate, not a cause of action. Real claims rest on constitutional and statutory violations.</td>
+    </tr>
+  </table>
+
+  <div class="victory">
+    <strong>Firewall Mantra:</strong> “We are not vexatious; we are precise. We are not sovereign citizens; we are Illinoisians by birth standing on the 9th Amendment and the diplomatic passport. We do not attack the robe; we attack the conduct.”
+  </div>
+</div>
+
+<!-- 09 CLASSROOM WALKTHROUGH -->
+<div class="card hidden" id="tab-quiz">
+  <h2>09 · Classroom Walkthrough — Step by Step</h2>
+  <ol>
+    <li><strong>Confirm Master Record (Tab 02).</strong> Verify the names, dates, citation numbers, vehicle VIN, and children’s ages. No document generates without this.</li>
+    <li><strong>Read War Brief (Tab 01).</strong> Students state the three pillars: personal capacity, diplomatic/9th Amendment, clean record.</li>
+    <li><strong>Review Harm Ledger (Tab 03).</strong> Each student takes one harm and explains which count it supports.</li>
+    <li><strong>Run Attack Matrix (Tab 04).</strong> Assign one front per team: Federal, State, Statutory, Evidence, Diplomatic, Pattern, Process.</li>
+    <li><strong>File Notice History (Tab 05).</strong> Attach prior 2023-2024 notices as exhibits — the pattern is the proof.</li>
+    <li><strong>Generate Documents (Tab 06).</strong> Start with Preservation Letter and FOIA today. Then OPS complaint. Then hearing request. Then state and federal complaints.</li>
+    <li><strong>Check Service (Tab 07).</strong> No service on Rockford PD. Serve Walker personally, City via clerk. Keep returns.</li>
+    <li><strong>Apply Vexatious Firewall (Tab 08).</strong> Every document must cite real statutes; never attack the judge.</li>
+    <li><strong>Class Debrief.</strong> The other team argues “vexatious / sovereign citizen.” Our team answers with the Firewall and the statute list.</li>
+  </ol>
+
+  <div class="gold-box">
+    <strong>Humor with a purpose:</strong> “They’re persecuting me and I will get justice. I GOT MY HARM — now I can go after them to the fullest extent of the law.” — Classroom mantra, said before every mock filing.
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// Master fields list
+const FIELDS = ['f_owner','f_prop','f_trust','f_trustee','f_ein','f_diplomat','f_officer','f_officers2','f_city','f_agency','f_vehicle','f_date','f_time','f_loc','f_cites','f_report','f_pay','f_kids','f_weather','f_prior'];
+
+function getFacts() {
+  const d = {};
+  FIELDS.forEach(id => d[id] = document.getElementById(id)?.value || '');
+  return d;
+}
+
+function saveFacts() {
+  localStorage.setItem('pickletarianFacts', JSON.stringify(getFacts()));
+  document.getElementById('saveMsg').textContent = '✓ Master record saved.';
+}
+
+function loadFacts() {
+  const saved = localStorage.getItem('pickletarianFacts');
+  if (saved) {
+    const d = JSON.parse(saved);
+    FIELDS.forEach(id => {
+      if (d[id] !== undefined && document.getElementById(id)) document.getElementById(id).value = d[id];
+    });
+  }
+}
+
+// Tabs
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+});
+
+function showOut(id, text) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.textContent = text;
+}
+
+function copyOut(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(() => alert('Copied to clipboard.'));
+}
+
+// ---------- GENERATORS ----------
+
+function genPreserve() {
+  const d = getFacts();
+  const text = `EVIDENCE PRESERVATION LETTER — FLAGGED BODY-WORN CAMERA & DASHCAM FOOTAGE
+Date: December 24, 2026
+
+TO: Rockford Police Department, Records Division — District 3
+    557 S. New Towne Drive, Rockford, IL 61107
+
+RE: Incident of ${d.f_date} at approximately ${d.f_time}
+    Location: ${d.f_loc}
+    Primary Officer: ${d.f_officer}
+    Additional: ${d.f_officers2}
+    Citations: ${d.f_cites} | Report: ${d.f_report}
+    Vehicle: ${d.f_vehicle}
+
+I, ${d.f_owner}, Trustee of ${d.f_trust}, am the subject of the above encounter. I have filed a formal misconduct complaint with the Office of Professional Standards and am preserving claims on behalf of ${d.f_prop} and ${d.f_trust}.
+
+Pursuant to 50 ILCS 706/10-20(7)(B)(i) (formal or informal complaint filed) and (iv) (encounter resulted in detention/arrest), this encounter is FLAGGED.
+
+Under 50 ILCS 706/10-20(7)(C), any recording relating to a flagged encounter shall not be altered or destroyed prior to 2 years after flagging.
+
+DEMAND TO PRESERVE:
+1. All body-worn camera footage from ${d.f_officer} and every officer in all three patrol vehicles present.
+2. All in-car dashcam footage from all three patrol vehicles.
+3. CAD, dispatch audio, mobile data terminal logs, and incident reports for report ${d.f_report}.
+4. Names, badge numbers, oaths, and bonds of every officer present.
+5. All chain-of-custody records from seizure to release of ${d.f_vehicle}.
+
+This letter is formal notice. Any destruction after notice may constitute spoliation of evidence.
+
+Respectfully,
+${d.f_owner}
+Attorney-in-Fact for ${d.f_prop}; Trustee of ${d.f_trust}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858`;
+  showOut('out_doc', text);
+}
+
+function genFOIA() {
+  const d = getFacts();
+  const text = `FOIA REQUEST — ROCKFORD POLICE DEPARTMENT
+Date: December 24, 2026
+
+TO: Rockford Police Department, Records Division — District 3
+    557 S. New Towne Drive, Rockford, IL 61107
+
+REQUESTER: ${d.f_owner}, Trustee of ${d.f_trust}
+
+REQUESTED RECORDS (incident ${d.f_date}, ${d.f_time}, ${d.f_loc}, Report ${d.f_report}):
+1. All in-car dashcam footage from all three patrol vehicles present.
+2. CAD records, dispatch audio, and incident reports.
+3. Names and badge numbers of every officer present, including ${d.f_officer}.
+4. All body-worn camera footage to the extent disclosable under 50 ILCS 706/10-20(b) as the subject of the encounter.
+5. Impoundment and release records, including towing and storage charges and the $900.00 payment receipt.
+6. Policy manuals on impoundment, body-worn cameras, and diplomatic contacts.
+7. Oaths of office and bonds for the named officers, if public.
+
+I request electronic delivery if possible and advance notice of any fees.
+
+${d.f_owner}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858`;
+  showOut('out_foia', text);
+}
+
+function genOPS() {
+  const d = getFacts();
+  const text = `FORMAL MISCONDUCT COMPLAINT — OFFICE OF PROFESSIONAL STANDARDS
+Date: December 24, 2026
+
+TO: Rockford Police Office of Professional Standards
+Phone: 779-500-6900
+
+COMPLAINANT: ${d.f_owner}, Trustee of ${d.f_trust}, for ${d.f_prop}
+INCIDENT: ${d.f_date}, ${d.f_time}, ${d.f_loc}
+OFFICER: ${d.f_officer}; plus ${d.f_officers2}
+
+ALLEGATIONS:
+1. Unlawful seizure and shakedown: officer repeatedly demanded keys three times under threat of force; vehicle was seized and released only after $900.00 payment.
+2. Excessive detention: held over one hour in sub-freezing midnight weather with heat removed.
+3. Presence and trauma of three minor children (${d.f_kids}) who witnessed the detention and feared their father would be shot or arrested.
+4. Diplomatic notice ignored: U.S. diplomatic passport presented with request to pass without delay or hindrance; officer ignored and labeled complainant a "sovereign citizen."
+5. Selective enforcement: officer admitted another vehicle sped past and ran a red light but continued detaining complainant.
+6. Pattern: prior 2023-2024 notices and filings (${d.f_prior}) put the City on notice.
+
+REQUESTED RELIEF:
+a. Preserve all body-worn camera and dashcam footage from all three vehicles;
+b. Investigate ${d.f_officer} and all officers present;
+c. Disciplinary action;
+d. Written confirmation and tracking number;
+e. Refund of $900.00 and all related fees.
+
+${d.f_owner}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858`;
+  showOut('out_ops', text);
+}
+
+function genHearing() {
+  const d = getFacts();
+  const text = `REQUEST FOR ADMINISTRATIVE HEARING — VEHICLE IMPOUNDMENT
+Date: December 24, 2026
+
+TO: City of Rockford Department of Law
+    425 E. State Street, City Hall, 7th Floor
+    Rockford, IL 61104
+    Phone: 779-348-7154
+
+OWNER OF RECORD: ${d.f_trust}, by ${d.f_owner}, Trustee
+ADDRESS: 1022 Saint Andrews Way, Rockford, IL 61107
+PHONE: 815-558-8858
+
+VEHICLE: ${d.f_vehicle}
+IMPOUND DATE/TIME: ${d.f_date}, ${d.f_time}
+LOCATION: ${d.f_loc}
+OFFICER: ${d.f_officer}
+CITATIONS: ${d.f_cites} | REPORT: ${d.f_report}
+DRIVER: ${d.f_owner}
+LIENHOLDER: None known
+
+GROUNDS:
+1. Procedural notice defect: failure to serve proper notice on the registered owner of record (${d.f_trust}) within 10 days as required by 625 ILCS 5/11-208.7(f).
+2. No statutory basis for impoundment: citations classify the vehicle as PASSENGER CAR and COMMERCIAL MOTOR VEHICLE: NO.
+3. Selective enforcement: officer admitted another vehicle sped past and ran a red light but detained petitioner instead.
+4. Diplomatic notice and trust property notice were given at the scene.
+5. Request for statutory defense review under 625 ILCS 5/11-208.7(g)(1.5) to the extent applicable.
+
+REQUESTED RELIEF: Release/confirmation of release; refund of $900.00; waiver of all towing/storage/administrative fees; written decision.
+
+${d.f_owner}, Trustee of ${d.f_trust}
+Attorney-in-Fact for ${d.f_prop}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858`;
+  showOut('out_hear', text);
+}
+
+function genFederal() {
+  const d = getFacts();
+  const text = `UNITED STATES DISTRICT COURT
+NORTHERN DISTRICT OF ILLINOIS — WESTERN DIVISION
+
+${d.f_prop} (SOLE PROPRIETORSHIP),
+by and through ${d.f_owner}, Attorney-in-Fact,
+                    Plaintiff,
+v.
+${d.f_officer}, ${d.f_officers2}, and ${d.f_city},
+                    Defendants.
+
+Case No.: [Clerk assigns]
+
+COMPLAINT UNDER 42 U.S.C. § 1983
+(JURY DEMAND)
+
+I. JURISDICTION
+1. Jurisdiction under 28 U.S.C. § 1331 and 42 U.S.C. § 1983.
+
+II. PARTIES
+2. Plaintiff ${d.f_prop} is a sole proprietorship owned by ${d.f_owner}, a living Illinoisian by birth and Ambassador at Large of the Amnesty Coalition for Unity (reported to the U.S. Passport Agency).
+3. ${d.f_officer} is sued in individual capacity.
+4. ${d.f_officers2} are sued in individual capacity.
+5. ${d.f_city} is a municipal corporation.
+
+III. FACTS
+6. On ${d.f_date} at ${d.f_time}, at ${d.f_loc}, officer ${d.f_officer} and three patrol vehicles detained Plaintiff's vehicle, ${d.f_vehicle}, owned by ${d.f_trust}.
+7. Plaintiff presented a U.S. diplomatic passport stating the Secretary of State requests passage "without delay or hindrance" and lawful aid and protection. Officer ignored it and labeled Plaintiff a "sovereign citizen."
+8. Plaintiff informed officers the vehicle was trust property and not engaged in commerce.
+9. Officer demanded keys three times under threat of force; Plaintiff complied under duress.
+10. Plaintiff and three minor children (${d.f_kids}) were held over one hour in ${d.f_weather}; heat source was removed.
+11. Officer admitted another vehicle sped past and ran a red light but continued detaining Plaintiff.
+12. Plaintiff paid ${d.f_pay} to recover the vehicle, which was released without further issue — evidence the seizure lacked lawful basis.
+
+IV. COUNTS
+COUNT I — Fourth Amendment unreasonable seizure, detention, and show of force.
+COUNT II — Fourteenth Amendment due process and family association.
+COUNT III — Ninth Amendment retained rights / right to travel outside commerce.
+COUNT IV — Monell liability against ${d.f_city} for policy, custom, failure to train and supervise regarding trust property, diplomatic contacts, and impoundment.
+COUNT V — Pattern of harassment following prior notice (${d.f_prior}).
+
+V. PRAYER
+a. Declaratory judgment;
+b. Compensatory damages including ${d.f_pay} special damages, emotional distress, and child trauma;
+c. Punitive damages against individual officers;
+d. Fees and costs under 42 U.S.C. § 1988;
+e. Jury trial.
+
+Respectfully,
+${d.f_owner}, Attorney-in-Fact for ${d.f_prop}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858
+
+EXHIBITS: A — Citations; B — Certification of Trust; C — Diplomatic Passport page; D — $900 receipt; E — Prior notices (${d.f_prior}); F — Notice Fee Schedule (notice exhibit only).`;
+  showOut('out_fed', text);
+}
+
+function genState() {
+  const d = getFacts();
+  const text = `IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT
+WINNEBAGO COUNTY, ILLINOIS
+
+${d.f_prop} (SOLE PROPRIETORSHIP),
+by and through ${d.f_owner}, Attorney-in-Fact,
+                    Plaintiff,
+v.
+${d.f_officer}, ${d.f_officers2}, and ${d.f_city},
+                    Defendants.
+
+Case No.: [Clerk assigns]
+
+COMPLAINT FOR DECLARATORY AND MONETARY RELIEF
+
+I. JURISDICTION AND VENUE
+1. Jurisdiction under Illinois law.
+2. Venue in Winnebago County because events occurred at ${d.f_loc}.
+
+II. PARTIES
+3. Plaintiff ${d.f_prop} is a sole proprietorship represented by ${d.f_owner}, Attorney-in-Fact.
+4. ${d.f_officer} and ${d.f_officers2} are sued in individual capacity.
+5. ${d.f_city} is a municipal corporation.
+
+III. FACTS
+6. On ${d.f_date} at ${d.f_time}, at ${d.f_loc}, officers seized ${d.f_vehicle}, property of ${d.f_trust}.
+7. Plaintiff gave diplomatic passport notice and trust property notice.
+8. Officer demanded keys three times under threat; held Plaintiff and ${d.f_kids} over one hour in ${d.f_weather}; removed heat source.
+9. Officer admitted another vehicle sped and ran a red light but detained Plaintiff.
+10. Plaintiff paid ${d.f_pay} to recover the vehicle.
+11. Prior notices (${d.f_prior}) establish pattern.
+
+IV. COUNTS
+COUNT I — Conversion / trespass to chattels ($900 and vehicle use).
+COUNT II — Unjust enrichment ($900).
+COUNT III — Fourth Amendment / Illinois constitutional unreasonable seizure.
+COUNT IV — Deprivation of due process and family association.
+COUNT V — Willful and wanton misconduct / emotional distress.
+COUNT VI — Municipal liability for policy/custom.
+
+V. PRAYER
+a. Declaratory judgment;
+b. Compensatory damages including ${d.f_pay}, emotional distress, child trauma;
+c. Punitive damages;
+d. Costs;
+e. Jury demand.
+
+Respectfully,
+${d.f_owner}, Attorney-in-Fact for ${d.f_prop}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858`;
+  showOut('out_state', text);
+}
+
+function genDiplomatic() {
+  const d = getFacts();
+  const text = `DIPLOMATIC NOTICE AND REQUEST FOR LAWFUL AID AND PROTECTION
+Date: December 24, 2026
+
+TO: United States Department of State, Passport Services / Diplomatic Note Desk
+AND: City of Rockford Department of Law; Rockford Police Department
+
+RE: Interference with diplomatic passage — ${d.f_date}, ${d.f_time}, ${d.f_loc}
+Officer: ${d.f_officer}; Report ${d.f_report}
+
+I, ${d.f_owner}, ${d.f_diplomat}, presented my U.S. diplomatic passport to Officer ${d.f_officer}. The passport states: "The Secretary of State of the United States of America hereby requests all whom it may concern to permit the citizen/national of the United States named herein to pass without delay or hindrance and in case of need to give all lawful aid and protection."
+
+Instead, I was detained over one hour in ${d.f_weather} with ${d.f_kids}, heat removed, keys demanded three times, and labeled a "sovereign citizen." The vehicle, ${d.f_vehicle}, is trust property of ${d.f_trust}.
+
+I request that this interference be recorded and that all lawful aid and protection be extended. I reserve all rights under the Ninth Amendment and the laws of the United States.
+
+${d.f_owner}
+Trustee of ${d.f_trust}; Attorney-in-Fact for ${d.f_prop}
+1022 Saint Andrews Way, Rockford, IL 61107
+Ramiro@RamiroRamirez.com | 815-558-8858`;
+  showOut('out_dip', text);
+}
+
+// init
+loadFacts();
+</script>
+</body>
+</html>
