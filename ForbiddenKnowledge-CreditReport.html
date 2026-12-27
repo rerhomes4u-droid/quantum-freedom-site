@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forbidden Knowledge (Credit Report Edition)</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a25;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --accent: #ff3b3b;
+    --accent2: #ff6b35;
+    --green: #2ecc71;
+    --blue: #3498db;
+    --yellow: #f1c40f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  header {
+    text-align: center;
+    padding: 40px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+  }
+  header h1 {
+    font-size: 2.2em;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  header .subtitle { color: var(--muted); font-size: 0.95em; }
+  header .disclaimer {
+    margin-top: 15px;
+    font-size: 0.8em;
+    color: var(--muted);
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .nav-tabs button {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    cursor: pointer;
+    font-size: 0.9em;
+    border-radius: 6px 6px 0 0;
+    transition: all 0.2s;
+  }
+  .nav-tabs button:hover { color: var(--text); border-color: var(--accent); }
+  .nav-tabs button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.3em;
+    margin-bottom: 15px;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card h3 {
+    font-size: 1.05em;
+    margin: 20px 0 10px;
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  .step-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75em;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .step-badge.done { background: var(--green); }
+  .checklist { list-style: none; }
+  .checklist li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist input[type="checkbox"] {
+    width: 20px; height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .checklist label { cursor: pointer; flex: 1; }
+  .checklist .done-text { text-decoration: line-through; color: var(--muted); }
+  .letter-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    max-height: 500px;
+    overflow-y: auto;
+    position: relative;
+  }
+  .letter-box .copy-btn {
+    position: sticky;
+    top: 0;
+    float: right;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+  .letter-box .copy-btn:hover { background: var(--accent2); }
+  .letter-box .copy-btn.copied { background: var(--green); }
+  .input-group { margin-bottom: 15px; }
+  .input-group label {
+    display: block;
+    font-size: 0.85em;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .input-group input, .input-group select, .input-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.95em;
+    font-family: inherit;
+  }
+  .input-group input:focus, .input-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn.secondary { background: var(--surface2); border: 1px solid var(--border); }
+  .btn.secondary:hover { border-color: var(--accent); background: var(--surface); }
+  .btn.green { background: var(--green); }
+  .btn.green:hover { background: #27ae60; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .timeline-item {
+    display: flex;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-date {
+    min-width: 100px;
+    font-weight: 700;
+    color: var(--accent2);
+    font-size: 0.9em;
+  }
+  .timeline-text { flex: 1; font-size: 0.95em; }
+  .timeline-text .legal { color: var(--muted); font-size: 0.8em; display: block; margin-top: 2px; }
+  .alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 0.9em;
+  }
+  .alert.warning {
+    background: rgba(241, 196, 15, 0.1);
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+  }
+  .alert.danger {
+    background: rgba(255, 59, 59, 0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .alert.info {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid var(--blue);
+    color: var(--blue);
+  }
+  .alert.success {
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px solid var(--green);
+    color: var(--green);
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    font-weight: 700;
+    margin-right: 5px;
+  }
+  .tag.high { background: rgba(255, 59, 59, 0.2); color: var(--accent); }
+  .tag.medium { background: rgba(241, 196, 15, 0.2); color: var(--yellow); }
+  .tag.low { background: rgba(52, 152, 219, 0.2); color: var(--blue); }
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 0.85em;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    margin: 15px 0;
+    overflow: hidden;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.3s ease;
+    border-radius: 4px;
+  }
+  .stat-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 20px;
+    flex: 1;
+    min-width: 140px;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 1.8em; font-weight: 700; color: var(--accent2); }
+  .stat-box .label { font-size: 0.8em; color: var(--muted); margin-top: 4px; }
+  .collapsible {
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapsible::before {
+    content: '▶ ';
+    font-size: 0.8em;
+    color: var(--accent);
+  }
+  .collapsible.open::before { content: '▼ '; }
+  .collapsible-content { display: none; padding-top: 10px; }
+  .collapsible-content.open { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FORBIDDEN KNOWLEDGE</h1>
+  <div class="subtitle">Credit Report Edition — Identity Theft Recovery System</div>
+  <div class="disclaimer">
+    This is a drafting and organizational tool, not legal advice. Every letter and strategy must be reviewed by a licensed attorney before mailing or filing. False statements in a dispute can result in sanctions and destroy your case.
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- PROGRESS -->
+  <div class="card" style="margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <strong style="font-size: 0.9em; color: var(--muted);">YOUR PROGRESS</strong>
+      <span id="progress-text" style="font-size: 0.85em; color: var(--accent2); font-weight: 700;">0%</span>
+    </div>
+    <div class="progress-bar"><div class="fill" id="progress-fill" style="width: 0%;"></div></div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-tabs">
+    <button class="active" onclick="showTab('step1')">① FTC Report</button>
+    <button onclick="showTab('step2')">② Bureau Letters</button>
+    <button onclick="showTab('step3')">③ Furnisher Letters</button>
+    <button onclick="showTab('step4')">④ Timeline</button>
+    <button onclick="showTab('step5')">⑤ Evidence</button>
+    <button onclick="showTab('legal')">⚖ Legal Basis</button>
+  </div>
+
+  <!-- ====== STEP 1 ====== -->
+  <div id="step1" class="tab-content active">
+    <div class="card">
+      <h2><span class="step-badge" id="badge1">STEP 1</span> File Your FTC Identity Theft Report</h2>
+      <div class="alert danger">
+        <strong>CRITICAL:</strong> Without an FTC Identity Theft Report or police report, the 4-business-day block procedure under 15 U.S.C. § 1681c-2 does NOT apply. You will be limited to the ordinary 30-day dispute process.
+      </div>
+      <h3>What to do</h3>
+      <ol style="padding-left: 20px; color: var(--muted);">
+        <li style="margin-bottom: 10px;">Go to <strong style="color: var(--text);">IdentityTheft.gov</strong></li>
+        <li style="margin-bottom: 10px;">Click "Get Started" and fill out the online form</li>
+        <li style="margin-bottom: 10px;">Describe: you have lived outside the US for over a decade; accounts on your credit reports were opened without your authorization</li>
+        <li style="margin-bottom: 10px;">Download and <strong style="color: var(--text);">print the FTC Identity Theft Report (PDF)</strong></li>
+        <li style="margin-bottom: 10px;">Print <strong style="color: var(--text);">3 copies</strong> (one for each credit bureau letter)</li>
+      </ol>
+      <div class="alert info">
+        <strong>Time:</strong> 15-30 minutes online. The report is generated immediately. No fee.
+      </div>
+      <h3>Also prepare these documents</h3>
+      <ul class="checklist" id="checklist-step1">
+        <li><input type="checkbox" id="c1" onchange="updateProgress()"><label for="c1">FTC Identity Theft Report (printed, 3 copies)</label></li>
+        <li><input type="checkbox" id="c2" onchange="updateProgress()"><label for="c2">Government-issued ID (driver's license or passport) — copy, 3 copies</label></li>
+        <li><input type="checkbox" id="c3" onchange="updateProgress()"><label for="c3">Proof of current address (utility bill or bank statement) — copy, 3 copies</label></li>
+        <li><input type="checkbox" id="c4" onchange="updateProgress()"><label for="c4">Proof you were abroad (passport stamps, visa, foreign lease, foreign utility bill) — copy</label></li>
+        <li><input type="checkbox" id="c5" onchange="updateProgress()"><label for="c5">Full printed credit reports from all 3 bureaus</label></li>
+        <li><input type="checkbox" id="c6" onchange="updateProgress()"><label for="c6">Court documents for FNBO/Chase litigation (case number, complaint, order) — if applicable</label></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====== STEP 2 ====== -->
+  <div id="step2" class="tab-content">
+    <div class="card">
+      <h2><span class="step-badge" id="badge2">STEP 2</span> Mail Credit Bureau Letters (Certified Mail)</h2>
+      <div class="alert warning">
+        <strong>DO NOT use the bureaus' websites.</strong> Their terms of use can carry arbitration clauses and waivers. Mail everything Certified, Return Receipt Requested.
+      </div>
+
+      <h3>Mailing Addresses</h3>
+      <div class="letter-box" style="max-height: 200px;">
+Equifax Information Services LLC
+P.O. Box 740256
+Atlanta, GA 30374-0256
+
+TransUnion Consumer Solutions
+P.O. Box 2000
+Chester, PA 19016-2000
+
+Experian
+P.O. Box 4500
+Allen, TX 75013
+      </div>
+
+      <h3>Your Information (Fill in once, used in all letters)</h3>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Full Legal Name</label>
+          <input type="text" id="fullName" value="Ramiro E. Ramirez" oninput="updateLetters()">
+        </div>
+        <div class="input-group">
+          <label>Current Address</label>
+          <input type="text" id="address" value="1022 Saint Andrews Way, Rockford, IL 61107" oninput="updateLetters()">
+        </div>
+        <div class="input-group">
+          <label>Date of Birth</label>
+          <input type="text" id="dob" value="07/09/1974" oninput="updateLetters()">
+        </div>
+        <div class="input-group">
+          <label>SSN (last 4)</label>
+          <input type="text" id="ssn" value="6051" oninput="updateLetters()">
+        </div>
+        <div class="input-group">
+          <label>Today's Date</label>
+          <input type="date" id="todayDate" oninput="updateLetters()">
+        </div>
+        <div class="input-group">
+          <label>Certified Mail Number (USPS)</label>
+          <input type="text" id="cmNumber" placeholder="e.g., 7020 1234 5678 9012 3456" oninput="updateLetters()">
+        </div>
+      </div>
+
+      <h3>Items to Block (Identity Theft) — List Each Account</h3>
+      <div class="input-group">
+        <label>One account per line: Creditor | Account Number | Balance | Status</label>
+        <textarea id="blockItems" rows="5" oninput="updateLetters()">JPMCB Card Services | *9193 | $1,749 | Charge Off
+LVNV Funding LLC | *5524 | $1,539 | Collection
+Consumer Adjustment Co | *1709**** | $295 | Collection
+L J Ross Associates | *13183**** | $446 | Collection</textarea>
+      </div>
+
+      <h3>Contradictions to Dispute (Objective Errors)</h3>
+      <div class="input-group">
+        <label>One contradiction per line</label>
+        <textarea id="contradictions" rows="5" oninput="updateLetters()">JPMCB Card Services: Equifax reports Credit Limit $1,356 and High Credit $7,861, with Narrative Code 233 stating the high credit column is the credit limit. These cannot all be true. TransUnion reports a different Chase account (*4147202376 53****) with $0 balance, "60 Days Past Due," last updated 02/21/2023. These reports cannot all be accurate.
+LVNV Funding: The account was opened 08/21/2026, yet the Date of First Delinquency is reported as 11/05/2025. An account cannot be opened nine months after its first delinquency. Verify and delete.</textarea>
+      </div>
+
+      <h3>Your Bureau Letter (Auto-Generated)</h3>
+      <div class="letter-box" id="bureauLetter">
+        <button class="copy-btn" onclick="copyLetter('bureauLetter', this)">COPY</button>
+        <!-- filled by JS -->
+      </div>
+
+      <div class="alert info">
+        <strong>Print 3 copies</strong> (one for each bureau). Sign each. Attach: FTC Identity Theft Report + ID copy + address proof. Mail all three the same day.
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== STEP 3 ====== -->
+  <div id="step3" class="tab-content">
+    <div class="card">
+      <h2><span class="step-badge" id="badge3">STEP 3</span> Mail Furnisher Letters (Same Day as Bureau Letters)</h2>
+      <div class="alert warning">
+        <strong>Furnishers are NOT required to investigate</strong> disputes about your name, address, employer, or inquiries. Only dispute: (1) whether you are liable, (2) account terms, (3) your payment performance.
+      </div>
+
+      <h3>Furnisher Addresses (Confirm from your reports before mailing)</h3>
+      <div class="letter-box" style="max-height: 300px;">
+JPMCB Card Services
+PO Box 15369
+Wilmington, DE 19850-5369
+
+LVNV Funding LLC c/o Resurgent Capital Services LP
+PO Box 1269
+Greenville, SC 29602
+
+Consumer Adjustment Co
+12855 Tesson Ferry Road, Ste 200
+St. Louis, MO 63128
+
+L J Ross Associates
+4 Universal Way
+Jackson, MI 49202
+
+FNBO (First National Bank of Omaha)
+[Address from your report]
+      </div>
+
+      <h3>Furnisher Letter Template (Auto-Generated)</h3>
+      <div class="letter-box" id="furnisherLetter">
+        <button class="copy-btn" onclick="copyLetter('furnisherLetter', this)">COPY</button>
+        <!-- filled by JS -->
+      </div>
+
+      <div class="alert info">
+        <strong>Print one copy per furnisher.</strong> Attach: FTC Identity Theft Report + ID copy + credit report page showing the disputed item + court documents (if applicable).
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== STEP 4 ====== -->
+  <div id="step4" class="tab-content">
+    <div class="card">
+      <h2><span class="step-badge" id="badge4">STEP 4</span> Timeline Tracker</h2>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="num" id="daysSinceMail">0</div>
+          <div class="label">Days Since Mailing</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="daysToBlock">4</div>
+          <div class="label">Days to Block Deadline</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="daysToDispute">30</div>
+          <div class="label">Days to Dispute Deadline</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Date You Mailed Letters (Certified Mail)</label>
+        <input type="date" id="mailDate" onchange="updateTimeline()">
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date">Day 1</div>
+        <div class="timeline-text">Mail FTC report + all letters via Certified Mail<span class="legal">§ 1681c-2, § 1681i</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Day 5</div>
+        <div class="timeline-text">Credit bureaus must complete block (if identity theft report complete)<span class="legal">§ 1681c-2(a) — 4 business days</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Day 31</div>
+        <div class="timeline-text">30-day dispute period expires. If no response → Round 2 letter<span class="legal">§ 1681i(a)(1) — may be 45 days if report from AnnualCreditReport.com</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Day 32</div>
+        <div class="timeline-text">Send Round 2: demand § 1681i(a)(7) investigation procedure description<span class="legal">§ 1681i(a)(7) — 15 days to respond</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Day 46</div>
+        <div class="timeline-text">If still unresolved → Notice of Intent to Sue (15-day deadline)<span class="legal">Leverage letter, not statutory requirement</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Day 61</div>
+        <div class="timeline-text">File complaint in federal court (N.D. Ill. Western Division)<span class="legal">§ 1681n/1681o — willful/negligent violations</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== STEP 5 ====== -->
+  <div id="step5" class="tab-content">
+    <div class="card">
+      <h2><span class="step-badge" id="badge5">STEP 5</span> Evidence Binder Checklist</h2>
+      <ul class="checklist" id="checklist-evidence">
+        <li><input type="checkbox" id="e1" onchange="updateProgress()"><label for="e1">FTC Identity Theft Report (PDF + 3 printed copies)</label></li>
+        <li><input type="checkbox" id="e2" onchange="updateProgress()"><label for="e2">Government-issued ID (3 copies)</label></li>
+        <li><input type="checkbox" id="e3" onchange="updateProgress()"><label for="e3">Proof of current address (3 copies)</label></li>
+        <li><input type="checkbox" id="e4" onchange="updateProgress()"><label for="e4">Proof of being abroad (passport stamps, visa, foreign lease, foreign utility bills)</label></li>
+        <li><input type="checkbox" id="e5" onchange="updateProgress()"><label for="e5">Full Equifax report (Conf. 6353579569, dated 12/19/2026)</label></li>
+        <li><input type="checkbox" id="e6" onchange="updateProgress()"><label for="e6">Full TransUnion report (File 369056070, dated 12/20/2026)</label></li>
+        <li><input type="checkbox" id="e7" onchange="updateProgress()"><label for="e7">Full Experian report (Report 2156-5601-66, dated 12/19/2026) — <strong>pull full report, not just cover page</strong></label></li>
+        <li><input type="checkbox" id="e8" onchange="updateProgress()"><label for="e8">Court documents for FNBO/Chase litigation (case number, complaint, order)</label></li>
+        <li><input type="checkbox" id="e9" onchange="updateProgress()"><label for="e9">Cross-bureau contradiction chart (this app's Step 2 output)</label></li>
+        <li><input type="checkbox" id="e10" onchange="updateProgress()"><label for="e10">Certified mail receipts (green cards) — keep every one</label></li>
+        <li><input type="checkbox" id="e11" onchange="updateProgress()"><label for="e11">Copies of every letter you mailed (before mailing)</label></li>
+        <li><input type="checkbox" id="e12" onchange="updateProgress()"><label for="e12">Copies of every response you receive (plus envelopes)</label></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====== LEGAL ====== -->
+  <div id="legal" class="tab-content">
+    <div class="card">
+      <h2>⚖ Legal Basis — Quick Reference</h2>
+
+      <h3>15 U.S.C. § 1681c-2 — Identity Theft Block</h3>
+      <p style="color: var(--muted); font-size: 0.9em; margin-bottom: 10px;">Credit bureau must block information within <strong style="color: var(--accent);">4 business days</strong> of receiving: (1) proof of identity, (2) identity theft report, (3) identification of information, (4) statement that information is not yours.</p>
+
+      <h3>15 U.S.C. § 1681i — Dispute Reinvestigation</h3>
+      <p style="color: var(--muted); font-size: 0.9em; margin-bottom: 10px;">Credit bureau must conduct reasonable reinvestigation within <strong style="color: var(--accent);">30 days</strong> (45 if report from AnnualCreditReport.com). If information cannot be verified → delete.</p>
+
+      <h3>12 C.F.R. § 1022.43 — Direct Dispute to Furnisher</h3>
+      <p style="color: var(--muted); font-size: 0.9em; margin-bottom: 10px;">Furnisher must investigate disputes about: (1) your liability, (2) account terms, (3) your performance. <strong style="color: var(--accent);">NOT required</strong> to investigate: name, address, employer, inquiries.</p>
+
+      <h3>15 U.S.C. § 1681i(a)(7) — Method of Verification</h3>
+      <p style="color: var(--muted); font-size: 0.9em; margin-bottom: 10px;">You have the right to demand a description of the <strong style="color: var(--accent);">procedure</strong> used in reinvestigation, including the name, address, and phone number of the furnisher contact.</p>
+
+      <h3>15 U.S.C. § 1681n / § 1681o — Damages</h3>
+      <p style="color: var(--muted); font-size: 0.9em; margin-bottom: 10px;">Willful violations: actual damages or statutory damages $100-$1,000 per violation, punitive damages, fees. Negligent violations: actual damages, fees.</p>
+
+      <div class="alert danger" style="margin-top: 20px;">
+        <strong>DO NOT DISPUTE ACCURATE ACCOUNTS.</strong> If you dispute items that are correct, the bureau can classify your entire letter as "frivolous" under § 1681i(a)(3) and refuse to investigate. Your TransUnion report shows these accounts are accurate: Freedom Mortgage, First Northern CU, Comenity/Victoria's Secret (2), Oportun, SYNCB/Walmart, TBOM/Fortiva. <strong>Leave them alone.</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p><strong>Forbidden Knowledge (Credit Report Edition)</strong></p>
+  <p style="margin-top: 8px;">This is a drafting aid, not legal advice. Have your attorney review every letter before mailing.</p>
+  <p style="margin-top: 8px;"><a href="https://RamiroRamirez.com" target="_blank">RamiroRamirez.com</a> — Book Reader</p>
+</footer>
+
+<script>
+// ====== TAB SWITCHING ======
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ====== PROGRESS TRACKER ======
+function updateProgress() {
+  const all = document.querySelectorAll('.checklist input[type="checkbox"]');
+  const checked = document.querySelectorAll('.checklist input[type="checkbox"]:checked');
+  const pct = all.length ? Math.round((checked.length / all.length) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '%';
+
+  // badges
+  const step1Done = ['c1','c2','c3','c4','c5'].every(id => document.getElementById(id)?.checked);
+  const step2Done = document.getElementById('cmNumber')?.value?.length > 5;
+  const step3Done = false; // manual
+  const step5Done = ['e1','e2','e3','e4','e5','e6','e7'].every(id => document.getElementById(id)?.checked);
+
+  if (step1Done) document.getElementById('badge1').classList.add('done');
+  if (step2Done) document.getElementById('badge2').classList.add('done');
+  if (step5Done) document.getElementById('badge5').classList.add('done');
+}
+
+// ====== LETTER GENERATION ======
+function updateLetters() {
+  const name = document.getElementById('fullName')?.value || 'Ramiro E. Ramirez';
+  const addr = document.getElementById('address')?.value || '1022 Saint Andrews Way, Rockford, IL 61107';
+  const dob = document.getElementById('dob')?.value || '07/09/1974';
+  const ssn = document.getElementById('ssn')?.value || '6051';
+  const date = document.getElementById('todayDate')?.value || new Date().toISOString().split('T')[0];
+  const cm = document.getElementById('cmNumber')?.value || '[CERTIFIED MAIL NUMBER]';
+  const blockItems = document.getElementById('blockItems')?.value || '';
+  const contradictions = document.getElementById('contradictions')?.value || '';
+
+  const bureauLetter = `[DATE]
+
+${name}
+${addr}
+DOB: ${dob}
+SSN ending: ${ssn}
+
+[BUREAU NAME AND ADDRESS]
+
+VIA CERTIFIED MAIL, RETURN RECEIPT REQUESTED NO. ${cm}
+
+Re: Identity Theft Block Request under 15 U.S.C. § 1681c-2
+    and Dispute under 15 U.S.C. § 1681i
+    [File/Confirmation Number]
+
+To the Dispute Department:
+
+I am a victim of identity theft. I have lived outside the United States for over a decade. The accounts and negative information listed below are not mine and resulted from identity theft. I request that you block this information immediately under 15 U.S.C. § 1681c-2.
+
+Enclosed please find:
+1. My government-issued identification;
+2. Proof of my current address;
+3. A copy of my FTC Identity Theft Report;
+4. A statement that the information identified below is not information relating to any transaction by me.
+
+Under § 1681c-2, you must block the reporting of this information not later than four (4) business days after receiving this notice.
+
+ITEMS TO BE BLOCKED:
+
+${blockItems}
+
+In addition, I dispute the following information under 15 U.S.C. § 1681i as inaccurate, incomplete, or unverifiable:
+
+${contradictions}
+
+I also request that you:
+(a) Forward all information I have provided to each furnisher under § 1681i(a)(2);
+(b) Provide the results in writing with an updated copy of my file under § 1681i(a)(6);
+(c) Describe the procedure used, including the name, address, and telephone number of each furnisher contacted under § 1681i(a)(7);
+(d) Notify every person who received the deleted or blocked information under § 1681i(d).
+
+I reserve all rights under 15 U.S.C. §§ 1681n and 1681o.
+
+Sincerely,
+
+[Signature]
+${name}
+
+Enclosures: Government ID; proof of address; FTC Identity Theft Report; statement of identity theft; [court documents if applicable]`;
+
+  const furnisherLetter = `[DATE]
+
+${name}
+${addr}
+
+[FURNISHER NAME AND ADDRESS]
+
+VIA CERTIFIED MAIL, RETURN RECEIPT REQUESTED NO. ${cm}
+
+Re: Direct Dispute under 15 U.S.C. § 1681s-2(a)(8) and 12 C.F.R. § 1022.43
+    Account ending [XXXX]
+
+To whom it may concern:
+
+I dispute the following account and the information you report about it to consumer reporting agencies. I have lived outside the United States for over a decade. This account is not mine and resulted from identity theft. [If pending litigation: This account is currently the subject of litigation in [court name, case number]. A court document is enclosed.]
+
+I dispute:
+1. That I am liable for this account;
+2. The accuracy and completeness of the balance, dates, and status you report;
+3. ${contradictions}
+
+Under 12 C.F.R. § 1022.43, you must conduct a reasonable investigation and report the results to me within the period under 15 U.S.C. § 1681i(a)(1) (generally 30 days). You must review all relevant information I have provided.
+
+If you find the information is inaccurate, you must promptly notify each consumer reporting agency to which you reported the information and provide any correction necessary under § 1022.43(e)(4).
+
+Please also provide:
+1. The name of the original creditor and original account number;
+2. Documentation of each assignment from the original creditor to you;
+3. The original creditor's date of first delinquency and charge-off date;
+4. The name and service address of the account holder;
+5. Your Illinois collection agency license number [if applicable].
+
+Mark this account as disputed with every consumer reporting agency under 15 U.S.C. § 1692e(8). Do not sell or transfer this account without disclosing the dispute.
+
+I reserve all rights under 15 U.S.C. §§ 1692k and 1681n–1681o.
+
+Sincerely,
+
+[Signature]
+${name}
+
+Enclosures: Government ID; FTC Identity Theft Report; [court documents if applicable]; [credit report pages showing the disputed items]`;
+
+  document.getElementById('bureauLetter').innerHTML = '<button class="copy-btn" onclick="copyLetter(\'bureauLetter\', this)">COPY</button>' + bureauLetter;
+  document.getElementById('furnisherLetter').innerHTML = '<button class="copy-btn" onclick="copyLetter(\'furnisherLetter\', this)">COPY</button>' + furnisherLetter;
+}
+
+// ====== COPY FUNCTION ======
+function copyLetter(id, btn) {
+  const box = document.getElementById(id);
+  const text = box.innerText.replace('COPY', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIED!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ====== TIMELINE ======
+function updateTimeline() {
+  const mailDate = document.getElementById('mailDate')?.value;
+  if (!mailDate) return;
+  const now = new Date();
+  const mailed = new Date(mailDate);
+  const daysSince = Math.floor((now - mailed) / (1000 * 60 * 60 * 24));
+  document.getElementById('daysSinceMail').textContent = Math.max(0, daysSince);
+  document.getElementById('daysToBlock').textContent = Math.max(0, 4 - daysSince);
+  document.getElementById('daysToDispute').textContent = Math.max(0, 30 - daysSince);
+}
+
+// ====== INIT ======
+document.getElementById('todayDate').value = new Date().toISOString().split('T')[0];
+updateLetters();
+updateProgress();
+</script>
+
+</body>
+</html>
