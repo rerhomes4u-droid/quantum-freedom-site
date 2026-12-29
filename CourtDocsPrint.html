@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAMIREZ & Ramírez — NUCLEAR PRINT v2 (1.5" Letterhead)</title>
+<title>RAMIREZ &amp; Ramírez — NUCLEAR PRINT v3 (Print on Preprinted Letterhead)</title>
 <style>
   :root {
     --accent: #c9a227;
@@ -66,16 +66,16 @@
   .doc {
     background: #fff;
     color: #000;
-    padding: 0.75in 0.75in 0.75in 0.75in;
+    padding: 0.75in;
     margin: 25px 0;
     border-radius: 4px;
     page-break-after: always;
     font-size: 11.5pt;
     position: relative;
   }
-  /* 1.5 INCH TOP MARGIN FOR LETTERHEAD / STAMP */
   .doc-inner {
-    padding-top: 1.5in;
+    /* On screen, leave space for preview; on print, handled by print CSS */
+    padding-top: 0.5in;
   }
   .doc .header {
     text-align: center;
@@ -99,7 +99,6 @@
   }
   .doc p { margin: 7px 0; text-align: justify; }
   .doc .sig { margin-top: 35px; }
-  .doc .line { border-bottom: 1px solid #000; display: inline-block; min-width: 200px; }
   .doc .record-box {
     border: 2px solid #000;
     padding: 10px;
@@ -130,8 +129,15 @@
       page-break-after: always;
       position: relative;
     }
-    /* 1.5 INCH TOP LETTERHEAD MARGIN ON PRINT */
-    .doc-inner { padding-top: 1.5in; padding-left: 0.75in; padding-right: 0.75in; padding-bottom: 0.75in; }
+    .doc-inner {
+      padding-top: 0; /* no extra top margin for preprinted letterhead */
+      padding-left: 0.75in;
+      padding-right: 0.75in;
+      padding-bottom: 0.75in;
+    }
+    .doc .header {
+      display: none; /* hide text letterhead when printing on preprinted paper */
+    }
     .doc:last-child { page-break-after: auto; }
   }
 </style>
@@ -139,8 +145,8 @@
 <body>
 <div class="container">
 
-<h1>⚖️ RAMIREZ &amp; Ramírez — NUCLEAR PRINT v2</h1>
-<p class="small" style="text-align:center;">1.5" Top Letterhead Margin • Case 2023TR6497 Fee Schedule Record • All Venues</p>
+<h1>⚖️ RAMIREZ &amp; Ramírez — NUCLEAR PRINT v3</h1>
+<p class="small" style="text-align:center;">Prints clean on preprinted letterhead — NO letterhead header in print</p>
 
 <div class="controls">
   <h2>📋 Master Case &amp; Letterhead Data (Auto-Fills All Documents)</h2>
@@ -549,7 +555,6 @@ function syncData() {
   });
 }
 
-// Event listeners for live edit
 masterFields.forEach(field => {
   const input = document.getElementById(field);
   if (input) {
@@ -557,7 +562,6 @@ masterFields.forEach(field => {
   }
 });
 
-// Save master data
 function saveMaster() {
   const data = {};
   masterFields.forEach(f => {
@@ -568,7 +572,6 @@ function saveMaster() {
   document.getElementById('saveStatus').textContent = '✓ Master data saved locally.';
 }
 
-// Load master data
 function loadMaster() {
   const saved = localStorage.getItem('ramirezMasterData');
   if (saved) {
@@ -581,24 +584,20 @@ function loadMaster() {
   }
 }
 
-// Print a single document page
+// Print single page
 function printSingle(btn) {
   const doc = btn.closest('.doc');
-  // Temporarily hide all other docs
   const allDocs = document.querySelectorAll('.doc');
   allDocs.forEach(d => {
     if (d !== doc) d.style.display = 'none';
   });
-  // Hide controls and h1
   const controls = document.querySelector('.controls');
   const h1 = document.querySelector('h1');
-  const small = document.querySelectorAll('.small');
   const prevControls = controls.style.display;
   const prevH1 = h1.style.display;
   controls.style.display = 'none';
   h1.style.display = 'none';
   window.print();
-  // Restore
   allDocs.forEach(d => d.style.display = 'block');
   controls.style.display = prevControls;
   h1.style.display = prevH1;
