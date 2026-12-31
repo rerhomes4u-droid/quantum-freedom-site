@@ -3,440 +3,593 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAMIREZ &amp; Ramírez — NUCLEAR PRINT v5 (IFP + Dual Capacity + Res Judicata)</title>
+<title>Court Document Package Generator</title>
 <style>
-  :root { --accent: #c9a227; --border: #333; --bg: #0d0d0d; --fg: #e8e8e8; }
   * { box-sizing: border-box; }
-  body { font-family: Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--fg); margin: 0; padding: 0; line-height: 1.45; }
-  .container { max-width: 1000px; margin: 0 auto; padding: 16px; }
-  h1 { color: var(--accent); font-size: 1.25rem; text-align: center; margin: 8px 0; }
-  .controls { background: #1a1a1a; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 18px; }
-  .controls h2 { color: var(--accent); font-size: 0.95rem; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  label { display: block; font-size: 0.7rem; color: #aaa; margin-bottom: 2px; }
-  input, select { width: 100%; padding: 6px; background: #222; border: 1px solid var(--border); color: #fff; border-radius: 4px; font-size: 0.82rem; }
-  button { background: var(--accent); color: #000; border: none; padding: 10px 18px; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin: 4px; }
-  button:hover { background: #e0b830; }
-  button.secondary { background: #333; color: #fff; }
-  button.danger { background: #a00; color: #fff; }
-  .small { font-size: 0.75rem; color: #888; }
-  .doc { background: #fff; color: #000; padding: 0.75in; margin: 22px 0; border-radius: 4px; page-break-after: always; font-size: 11pt; position: relative; }
-  .doc-inner { padding-top: 0; }
-  .firm-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 16px; }
-  .firm { font-weight: bold; font-size: 1.05rem; letter-spacing: 1.5px; }
-  .notfiction { font-size: 0.75rem; font-weight: bold; letter-spacing: 1px; }
-  .doc h2 { text-align: center; font-size: 1.05rem; margin: 14px 0 10px 0; text-transform: uppercase; letter-spacing: 0.4px; }
-  .doc h3 { font-size: 0.9rem; margin: 12px 0 5px 0; text-decoration: underline; }
-  .doc p { margin: 6px 0; text-align: justify; }
-  .doc .sig { margin-top: 28px; }
-  .doc .record-box { border: 2px solid #000; padding: 8px; margin: 10px 0; font-weight: bold; background: #f4f4f4; font-size: 0.9rem; }
-  .doc .fee-list { margin: 6px 0 6px 18px; font-size: 0.9rem; }
-  .doc .fee-list li { margin: 2px 0; }
-  .btn-print-doc { background: #444; color: #fff; font-size: 0.72rem; padding: 3px 8px; margin: 0 0 6px 0; float: right; }
-  .clearfix::after { content: ""; display: table; clear: both; }
-  .badge { background: #333; color: var(--accent); padding: 2px 6px; border-radius: 8px; font-size: 0.7rem; margin-left: 6px; }
+  body {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    background: #e9e9e9;
+    color: #111;
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    font-size: 12pt;
+  }
+  .app-controls {
+    background: #1a1a1a;
+    color: #eee;
+    padding: 18px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    border-bottom: 3px solid #c9a227;
+  }
+  .app-controls h1 {
+    font-size: 1.2rem;
+    margin: 0 0 12px 0;
+    color: #c9a227;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .app-controls label {
+    display: block;
+    font-size: 0.72rem;
+    color: #aaa;
+    margin-bottom: 2px;
+  }
+  .app-controls input, .app-controls select {
+    width: 100%;
+    padding: 6px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    color: #fff;
+    border-radius: 3px;
+    font-size: 0.82rem;
+  }
+  .btn-bar {
+    margin-top: 14px;
+    text-align: center;
+  }
+  .btn-bar button {
+    background: #c9a227;
+    color: #000;
+    border: none;
+    padding: 11px 22px;
+    font-weight: bold;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 4px;
+  }
+  .btn-bar button:hover { background: #e0b830; }
+  .btn-bar button.secondary { background: #333; color: #fff; }
+  .page {
+    background: #fff;
+    color: #000;
+    width: 8.5in;
+    min-height: 11in;
+    margin: 20px auto;
+    padding: 1in;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    page-break-after: always;
+    position: relative;
+  }
+  .page h2 {
+    text-align: center;
+    font-size: 12pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 0 0 18pt 0;
+    text-decoration: underline;
+  }
+  .page h3 {
+    font-size: 12pt;
+    font-weight: bold;
+    margin: 14pt 0 6pt 0;
+  }
+  .page p {
+    margin: 0 0 10pt 0;
+    text-align: left;
+  }
+  .page .caption {
+    margin-bottom: 18pt;
+  }
+  .page .caption p {
+    margin: 0 0 4pt 0;
+  }
+  .page .sig {
+    margin-top: 36pt;
+  }
+  .page .record-box {
+    border: 1pt solid #000;
+    padding: 10pt;
+    margin: 12pt 0;
+    font-weight: bold;
+  }
+  .page ul {
+    margin: 6pt 0 10pt 24pt;
+    padding: 0;
+  }
+  .page li {
+    margin-bottom: 4pt;
+  }
+  .page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    margin-top: 10pt;
+  }
+  .page th, .page td {
+    border: 1pt solid #000;
+    padding: 5pt;
+    text-align: left;
+    vertical-align: top;
+  }
+  .page th { background: #eee; }
+  .btn-print-one {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #444;
+    color: #fff;
+    border: none;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: sans-serif;
+  }
   @media print {
-    body { background: #fff; color: #000; padding: 0; }
-    .container { max-width: none; padding: 0; }
-    .controls, h1, .btn-print-doc { display: none !important; }
-    .doc { margin: 0; padding: 0; box-shadow: none; border-radius: 0; page-break-after: always; }
-    .doc-inner { padding: 0.5in 0.75in 0.75in 0.75in; }
-    .doc:last-child { page-break-after: auto; }
-    /* Hide internal firm header if printing on preprinted letterhead mode */
-    body.no-internal-header .firm-header { display: none !important; }
-    body.no-internal-header .doc-inner { padding-top: 0.25in; }
+    body { background: #fff; }
+    .app-controls, .btn-print-one { display: none !important; }
+    .page {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      padding: 1in;
+      box-shadow: none;
+      page-break-after: always;
+    }
+    .page:last-child { page-break-after: auto; }
   }
 </style>
 </head>
-<body class="no-internal-header">
-<div class="container">
+<body>
 
-<h1>⚖️ RAMIREZ &amp; Ramírez — NUCLEAR PRINT v5 <span class="badge">IFP • DUAL CAPACITY • RES JUDICATA</span></h1>
-<p class="small" style="text-align:center;">Edit master data below → all 14 documents auto-populate → PRINT ALL or individual pages.</p>
-
-<div class="controls">
-  <h2>📋 Master Case &amp; Party Data (Swappable by any class member)</h2>
+<div class="app-controls">
+  <h1>Court Document Package — Master Data (Auto-Fills All Pages)</h1>
   <div class="grid">
-    <div><label>Living Man / State Citizen (Plaintiff 2)</label><input id="livingMan" value="Ramiro Ezléo Ramirez"></div>
-    <div><label>Sole Proprietorship / Legal Fiction (Plaintiff 1)</label><input id="soleProp" value="RAMIRO E RAMIREZ®"></div>
-    <div><label>State of Citizenship by Birth</label><input id="homeState" value="Illinois"></div>
+    <div><label>Living Man / State Citizen</label><input id="livingMan" value="Ramiro Ezléo Ramirez"></div>
+    <div><label>Sole Proprietorship</label><input id="soleProp" value="RAMIRO E RAMIREZ®"></div>
+    <div><label>State of Citizenship</label><input id="homeState" value="Illinois"></div>
+    <div><label>County</label><input id="county" value="Winnebago"></div>
     <div><label>Trust Name</label><input id="trustName" value="RER TRUST"></div>
     <div><label>Trust EIN</label><input id="trustEIN" value="99-6307105"></div>
-    <div><label>Trustee / Owner / Attorney-in-Fact</label><input id="trustee" value="Ramiro Ezléo Ramirez"></div>
-    <div><label>Diplomatic / Nation Title (optional)</label><input id="diplomatTitle" value="Ambassador at Large, Nation of the Amnesty Coalition for Unity"></div>
-    <div><label>Prior Case No. (Fee Schedule / Traffic)</label><input id="caseNo" value="2023TR6497"></div>
-    <div><label>Date Fee Schedule Originally Filed</label><input id="feeDate" placeholder="e.g., May 20, 2024 / Feb 27, 2024"></div>
-    <div><label>Current Incident Date</label><input id="incidentDate" value="December 22, 2026"></div>
-    <div><label>Current Incident Time</label><input id="incidentTime" value="11:57 PM"></div>
-    <div><label>Location of Incident</label><input id="location" value="Buckley Dr &amp; E State St, Rockford, Winnebago County, Illinois"></div>
+    <div><label>Prior Case No.</label><input id="caseNo" value="2023TR6497"></div>
+    <div><label>Date Fee Schedule Filed</label><input id="feeDate" value="February 27, 2024"></div>
+    <div><label>Incident Date</label><input id="incidentDate" value="December 22, 2026"></div>
+    <div><label>Incident Time</label><input id="incidentTime" value="11:57 PM"></div>
+    <div><label>Location</label><input id="location" value="Buckley Dr &amp; E State St, Rockford, Winnebago County, Illinois"></div>
     <div><label>Officer Name &amp; ID</label><input id="officer" value="Officer Sterling Walker (ID 3595)"></div>
     <div><label>Agency / Municipality</label><input id="agency" value="Rockford Police Department / City of Rockford"></div>
     <div><label>Vehicle</label><input id="vehicle" value="2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417"></div>
     <div><label>Amount Paid to Recover</label><input id="amountPaid" value="$900.00"></div>
-    <div><label>Minor Children Present</label><input id="children" value="ages 12, 13, and 18"></div>
-    <div><label>Third Party / POA Name</label><input id="poaName" value="Luz Marina Ramirez"></div>
+    <div><label>Children Present</label><input id="children" value="ages 12, 13, and 18"></div>
+    <div><label>POA / Third Party</label><input id="poaName" value="Luz Marina Ramirez"></div>
     <div><label>Today's Date</label><input id="todayDate" value="December 31, 2026"></div>
     <div><label>Address</label><input id="address" value="1022 Saint Andrews Way, Rockford, IL 61107"></div>
     <div><label>Phone</label><input id="phone" value="815-558-8858"></div>
     <div><label>Email</label><input id="email" value="Ramiro@RamiroRamirez.com"></div>
     <div><label>Website</label><input id="website" value="RamiroRamirez.com"></div>
   </div>
-  <div style="margin-top:12px; text-align:center;">
+  <div class="btn-bar">
     <button onclick="window.print()">🖨️ PRINT ALL DOCUMENTS</button>
-    <button class="secondary" onclick="toggleFirmHeader()">🏷️ Toggle Firm Header (Preprinted vs Clean)</button>
-    <button class="secondary" onclick="saveMaster()">💾 Save Master Data</button>
+    <button class="secondary" onclick="saveData()">💾 Save Data</button>
   </div>
-  <p class="small" id="saveStatus"></p>
 </div>
 
-<!-- DOC 1: FEDERAL § 1983 DUAL-CAPACITY COMPLAINT -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>United States District Court — Northern District of Illinois, Western Division</h2>
-    <p><strong><span class="soleProp">RAMIRO E RAMIREZ®</span> (sole proprietorship), and <span class="livingMan">Ramiro Ezléo Ramirez</span> (white State citizen of <span class="homeState">Illinois</span> by birth),</strong><br>
+<!-- PAGE 1: FEDERAL § 1983 COMPLAINT -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE UNITED STATES DISTRICT COURT<br>
+    FOR THE NORTHERN DISTRICT OF ILLINOIS<br>
+    WESTERN DIVISION</strong></p>
+    <p><strong><span class="soleProp">RAMIRO E RAMIREZ®</span> (sole proprietorship), and <span class="livingMan">Ramiro Ezléo Ramirez</span> (State citizen of <span class="homeState">Illinois</span>),</strong><br>
     Plaintiffs,<br>
     v.<br>
     <strong><span class="officer">Officer Sterling Walker (ID 3595)</span>, <span class="agency">Rockford Police Department / City of Rockford</span>,</strong><br>
     Defendants.</p>
-    <p><strong>Case No.:</strong> [Clerk assigns] &nbsp;|&nbsp; <strong>Jury Trial Demanded</strong></p>
-    <h2>Complaint Under 42 U.S.C. § 1983 — Fourth &amp; Fourteenth Amendments, Monell, and Damages</h2>
-    <h3>I. Jurisdiction &amp; Venue</h3>
-    <p>1. Subject-matter jurisdiction under 28 U.S.C. § 1331 and 42 U.S.C. § 1983. Venue under 28 U.S.C. § 1391(b) because events occurred in Winnebago County, Illinois, in this division.</p>
-    <h3>II. Dual-Capacity Plaintiffs (State Citizen vs. 14th Amendment Person)</h3>
-    <p>2. Plaintiff <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong> is a natural person, a white State citizen of <span class="homeState">Illinois</span> by birth under Article IV, Section 2, Clause 1 of the U.S. Constitution. He is not a 14th Amendment federal citizen and does not consent to that classification. He retains rights under the Ninth and Tenth Amendments and the full Bill of Rights.</p>
-    <p>3. Plaintiff <strong><span class="soleProp">RAMIRO E RAMIREZ®</span></strong> is a sole proprietorship—an artificial commercial person—and the owner of <span class="livingMan">Ramiro Ezléo Ramirez</span>. The sole prop holds no accounts and owns no real property; it interfaces in commerce and operates as the business side.</p>
-    <p>4. Per <em>Paul v. Virginia</em>, 75 U.S. 168 (1869), artificial persons cannot be State citizens. Per <em>Slaughter-House Cases</em>, 83 U.S. 36 (1873), and <em>United States v. Anthony</em>, 24 F. Cas. 829 (C.C.N.D.N.Y. 1873), State citizenship and United States citizenship are separate and distinct. The living man stands on the former; the sole prop interfaces with the latter.</p>
-    <h3>III. Statement of Facts</h3>
-    <p>5. On <span class="incidentDate">December 22, 2026</span>, at approximately <span class="incidentTime">11:57 PM</span>, at <span class="location">Buckley Dr &amp; E State St, Rockford, Winnebago County, Illinois</span>, Plaintiff was operating a <span class="vehicle">2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417</span>.</p>
-    <p>6. The vehicle is the property of <span class="trustName">RER TRUST</span> (EIN <span class="trustEIN">99-6307105</span>), and Plaintiff <span class="livingMan">Ramiro Ezléo Ramirez</span> is the Trustee. Plaintiff informed Defendant <span class="officer">Officer Sterling Walker (ID 3595)</span> that the vehicle is trust property, that it is registered non-commercial with DOT, and that Plaintiff was not engaged in commerce.</p>
-    <p>7. Defendant Walker ignored the trust paperwork, used insulting language, and repeatedly labeled Plaintiff a "sovereign citizen."</p>
-    <p>8. Defendant Walker admitted he observed another vehicle "fly past" at high speed and run a red light, but chose to detain Plaintiff instead—demonstrating selective enforcement.</p>
-    <p>9. Defendant Walker seized the vehicle by force of arms and duress, while Plaintiff's children (<span class="children">ages 12, 13, and 18</span>) were present. The children believed Plaintiff might be shot or arrested, causing severe emotional trauma.</p>
-    <p>10. Plaintiff was detained over an hour and forced to pay <span class="amountPaid">$900.00</span> to recover the vehicle. A third party, <span class="poaName">Luz Marina Ramirez</span> (for whom Plaintiff holds POA), suffered harm, loss of use, and was forced to replace the vehicle with one looking like a taxi.</p>
-    <p>11. The City sent the impound notice to <span class="poaName">Luz Marina Ramirez</span> (previous owner on title), not to <span class="trustName">RER TRUST</span> as owner of record, violating 625 ILCS 5/11-208.7(f)(1).</p>
-    <h3>IV. Causes of Action</h3>
-    <p><strong>Count I — Fourth Amendment Unlawful Seizure and Excessive Detention</strong><br>Defendants seized Plaintiff and the trust vehicle without probable cause or legal authority. Citations classify the vehicle as "PASSENGER CAR" and "COMMERCIAL MOTOR VEHICLE: NO," contradicting any commercial enforcement basis.</p>
-    <p><strong>Count II — Fourteenth Amendment Due Process Notice Defect</strong><br>Notice was served on the wrong party (previous owner instead of Trust as owner of record), depriving the Trust and Trustee of procedural due process.</p>
-    <p><strong>Count III — Monell Liability (City of Rockford)</strong><br>The City has a custom, policy, or practice of failing to verify the actual owner of record before serving impound notices and of ignoring trust documentation.</p>
-    <p><strong>Count IV — Civil Rights Conspiracy (42 U.S.C. § 1985)</strong><br>Defendants conspired to deprive Plaintiff of equal protection and due process.</p>
-    <h3>V. Res Judicata and Claim Preclusion Are Broken</h3>
-    <p>12. Any prior small claims or state proceedings involved different parties, different dates, different instruments/drafts, and no federal statutory or constitutional claims. The living man <span class="livingMan">Ramiro Ezléo Ramirez</span> is a new party in this federal action. Per <em>Lawlor v. National Screen Service Corp.</em>, 349 U.S. 322 (1955), separate breaches on separate instruments are not precluded. This is a new federal constitutional and statutory action. See also <em>Media Rights Technologies, Inc. v. Microsoft Corp.</em>, 917 F.3d 1107 (9th Cir. 2019).</p>
-    <h3>VI. Prayer for Relief</h3>
-    <p>Plaintiffs request: (a) declaratory judgment that Defendants' actions violated the Fourth and Fourteenth Amendments; (b) compensatory damages of <span class="amountPaid">$900.00</span> plus actual damages for harm to <span class="poaName">Luz Marina Ramirez</span> and emotional distress; (c) punitive damages; (d) fees and costs; (e) any further relief deemed just.</p>
-    <p><strong>JURY DEMAND</strong>: Plaintiffs demand trial by jury on all issues.</p>
-    <div class="sig">
-      <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>,</p>
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, in propria persona / Owner of <span class="soleProp">RAMIRO E RAMIREZ®</span><br>
-      <span class="address">1022 Saint Andrews Way, Rockford, IL 61107</span><br>
-      <span class="phone">815-558-8858</span> / <span class="email">Ramiro@RamiroRamirez.com</span><br>
-      <span class="website">RamiroRamirez.com</span></p>
-    </div>
+    <p><strong>Case No.:</strong> _________________________<br>
+    <strong>JURY TRIAL DEMANDED</strong></p>
+  </div>
+  <h2>Complaint Under 42 U.S.C. § 1983 — Fourth and Fourteenth Amendments, Monell Liability, and Damages</h2>
+
+  <h3>I. Jurisdiction and Venue</h3>
+  <p>1. This Court has subject-matter jurisdiction under 28 U.S.C. § 1331 and 42 U.S.C. § 1983.</p>
+  <p>2. Venue is proper under 28 U.S.C. § 1391(b) because the events giving rise to this complaint occurred in <span class="county">Winnebago</span> County, Illinois, within this judicial division.</p>
+
+  <h3>II. Parties and Dual Capacity</h3>
+  <p>3. Plaintiff <span class="livingMan">Ramiro Ezléo Ramirez</span> is a natural person, a State citizen of <span class="homeState">Illinois</span> by birth under Article IV, Section 2, Clause 1 of the United States Constitution. He is not a Fourteenth Amendment federal citizen and does not consent to that classification. He retains all rights under the Ninth and Tenth Amendments and the full Bill of Rights.</p>
+  <p>4. Plaintiff <span class="soleProp">RAMIRO E RAMIREZ®</span> is a sole proprietorship, an artificial commercial person, owned by <span class="livingMan">Ramiro Ezléo Ramirez</span>. The sole proprietorship holds no accounts and owns no real property; it interfaces in commerce.</p>
+  <p>5. Under <em>Paul v. Virginia</em>, 75 U.S. 168 (1869), artificial persons cannot be State citizens. Under <em>Slaughter-House Cases</em>, 83 U.S. 36 (1873), and <em>United States v. Anthony</em>, 24 F. Cas. 829 (C.C.N.D.N.Y. 1873), State citizenship and United States citizenship are separate and distinct.</p>
+
+  <h3>III. Statement of Facts</h3>
+  <p>6. On <span class="incidentDate">December 22, 2026</span>, at approximately <span class="incidentTime">11:57 PM</span>, at <span class="location">Buckley Dr &amp; E State St, Rockford, Winnebago County, Illinois</span>, Plaintiff <span class="livingMan">Ramiro Ezléo Ramirez</span> was operating a <span class="vehicle">2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417</span>.</p>
+  <p>7. The vehicle is the property of <span class="trustName">RER TRUST</span> (EIN <span class="trustEIN">99-6307105</span>). Plaintiff <span class="livingMan">Ramiro Ezléo Ramirez</span> is the Trustee. Plaintiff informed Defendant <span class="officer">Officer Sterling Walker (ID 3595)</span> that the vehicle is trust property, that it is registered non-commercial with the Department of Transportation, and that Plaintiff was not engaged in commerce.</p>
+  <p>8. Defendant Walker ignored the trust paperwork, used insulting language, and repeatedly labeled Plaintiff a "sovereign citizen."</p>
+  <p>9. Defendant Walker admitted he observed another vehicle "fly past" at high speed and run a red light, but chose to detain Plaintiff instead—demonstrating selective enforcement.</p>
+  <p>10. Defendant Walker seized the vehicle by force of arms and duress, while Plaintiff's children (<span class="children">ages 12, 13, and 18</span>) were present. The children believed Plaintiff might be shot or arrested, causing severe emotional trauma.</p>
+  <p>11. Plaintiff was detained over an hour and forced to pay <span class="amountPaid">$900.00</span> to recover the vehicle. A third party, <span class="poaName">Luz Marina Ramirez</span>, for whom Plaintiff holds Power of Attorney, suffered loss of use, was forced to replace the vehicle with one resembling a taxi, and suffered embarrassment and family mockery.</p>
+  <p>12. The City sent the impound notice to <span class="poaName">Luz Marina Ramirez</span>, the previous owner on title, rather than to <span class="trustName">RER TRUST</span> as owner of record, violating 625 ILCS 5/11-208.7(f)(1).</p>
+
+  <h3>IV. Causes of Action</h3>
+  <p><strong>Count I — Fourth Amendment Unlawful Seizure and Excessive Detention</strong><br>
+  Defendants seized Plaintiff and the trust vehicle without probable cause or lawful authority. The citations classify the vehicle as "PASSENGER CAR" and "COMMERCIAL MOTOR VEHICLE: NO," contradicting any commercial enforcement basis.</p>
+  <p><strong>Count II — Fourteenth Amendment Due Process Notice Defect</strong><br>
+  Notice was served on the wrong party (previous owner instead of the Trust as owner of record), depriving the Trust and Trustee of procedural due process.</p>
+  <p><strong>Count III — Monell Liability (City of Rockford)</strong><br>
+  The City has a custom, policy, or practice of failing to verify the actual owner of record before serving impound notices and of ignoring trust documentation.</p>
+  <p><strong>Count IV — Civil Rights Conspiracy (42 U.S.C. § 1985)</strong><br>
+  Defendants conspired to deprive Plaintiff of equal protection and due process.</p>
+
+  <h3>V. Res Judicata and Claim Preclusion Are Broken</h3>
+  <p>13. Any prior small claims or state proceedings involved different parties, different dates, different instruments, and no federal statutory or constitutional claims. The living man <span class="livingMan">Ramiro Ezléo Ramirez</span> is a new party in this federal action. Under <em>Lawlor v. National Screen Service Corp.</em>, 349 U.S. 322 (1955), separate breaches on separate instruments are not precluded. See also <em>Media Rights Technologies, Inc. v. Microsoft Corp.</em>, 917 F.3d 1107 (9th Cir. 2019).</p>
+
+  <h3>VI. Prayer for Relief</h3>
+  <p>WHEREFORE, Plaintiffs request: (a) declaratory judgment that Defendants' actions violated the Fourth and Fourteenth Amendments; (b) compensatory damages of <span class="amountPaid">$900.00</span> plus actual damages for harm to <span class="poaName">Luz Marina Ramirez</span> and emotional distress; (c) punitive damages; (d) costs and fees; and (e) any other relief the Court deems just.</p>
+  <p><strong>JURY DEMAND:</strong> Plaintiffs demand trial by jury on all issues triable.</p>
+
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, in propria persona, Owner of <span class="soleProp">RAMIRO E RAMIREZ®</span><br>
+    <span class="address">1022 Saint Andrews Way, Rockford, IL 61107</span><br>
+    <span class="phone">815-558-8858</span> &nbsp;|&nbsp; <span class="email">Ramiro@RamiroRamirez.com</span></p>
   </div>
 </div>
 
-<!-- DOC 2: MOTION FOR IFP + FINANCIAL AFFIDAVIT -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Application to Proceed Without Prepaying Fees or Costs (In Forma Pauperis — Non-Prisoner)</h2>
-    <p><strong>To:</strong> Clerk, U.S. District Court, N.D. Ill., Western Division, 327 S. Main Street, Rockford, IL 61101</p>
-    <p>I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, owner of <span class="soleProp">RAMIRO E RAMIREZ®</span>, being first duly sworn, state:</p>
-    <p>1. I am unable to pay the $411 filing fee or other costs because my financial circumstances are dire. I currently receive SNAP food assistance from the Illinois Department of Human Services and have no significant liquid income or assets. I attach proof of SNAP eligibility (Notice of Decision / Award Letter).</p>
-    <p>2. My monthly income (if any) and expenses are fully disclosed in the attached affidavit. I have no bank accounts of substance, no savings, and no ability to prepay fees.</p>
-    <p>3. I request that the Court waive all filing fees, service fees, and costs and permit me to proceed in forma pauperis.</p>
-    <p>4. I have previously filed a Fee Schedule and Affidavits in Case No. <span class="caseNo">2023TR6497</span> (<span class="feeDate">date: __________</span>). This federal action contains new federal § 1983/§ 1985 causes of action and new parties not previously litigated.</p>
-    <div class="sig">
-      <p>Sworn and declared on <span class="todayDate">December 31, 2026</span>.</p>
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br>
-      <span class="address">1022 Saint Andrews Way, Rockford, IL 61107</span></p>
-    </div>
+<!-- PAGE 2: APPLICATION TO PROCEED IN FORMA PAUPERIS -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE UNITED STATES DISTRICT COURT<br>
+    FOR THE NORTHERN DISTRICT OF ILLINOIS<br>
+    WESTERN DIVISION</strong></p>
+    <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span>,</strong> Plaintiff,<br>
+    v.<br>
+    <strong><span class="officer">Officer Sterling Walker (ID 3595)</span>, et al.,</strong> Defendants.</p>
+    <p><strong>Case No.:</strong> _________________________</p>
+  </div>
+  <h2>Application to Proceed Without Prepaying Fees or Costs (In Forma Pauperis — Non-Prisoner)</h2>
+  <p>I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, being first duly sworn, state:</p>
+  <p>1. I am unable to pay the filing fee or other costs because of my financial circumstances. I currently receive SNAP food assistance from the Illinois Department of Human Services and have no significant liquid income or assets. I attach proof of SNAP eligibility.</p>
+  <p>2. My monthly income and expenses are fully disclosed in the attached financial affidavit. I have no bank accounts of substance, no savings, and no ability to prepay fees.</p>
+  <p>3. I request that the Court waive all filing fees, service fees, and costs and permit me to proceed in forma pauperis.</p>
+  <p>4. I have previously filed a Fee Schedule and Affidavits in Case No. <span class="caseNo">2023TR6497</span> on <span class="feeDate">February 27, 2024</span>. This federal action contains new federal § 1983 and § 1985 causes of action and new parties not previously litigated.</p>
+  <div class="sig">
+    <p>Sworn and declared on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br>
+    <span class="address">1022 Saint Andrews Way, Rockford, IL 61107</span></p>
   </div>
 </div>
 
-<!-- DOC 3: NOTICE OF REMOVAL / RESPONSE TO RES JUDICATA -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Response in Opposition to Motion to Dismiss — Res Judicata / Claim Preclusion Broken</h2>
-    <p><strong>Honorable Judge: [Name]</strong></p>
-    <p>Plaintiffs oppose Defendant's motion to dismiss and show:</p>
-    <p><strong>1. Meet and Confer Failed (L.R. 7-3) / No Meaningful Discussion</strong><br>Defendant's counsel never discussed the merits of the complaint, the trust ownership, the Fee Schedule, or the negotiable instruments. A brief phone call does not satisfy the local rule.</p>
-    <p><strong>2. Prior Cases Are Not Preclusive</strong><br>The prior small claims/state cases involved different parties, different dates, different drafts/instruments, and state-only causes of action. This federal case introduces the living man <span class="livingMan">Ramiro Ezléo Ramirez</span> as a new party, and raises federal § 1983/§ 1985 claims that were never litigated. <em>Lawlor v. National Screen Service Corp.</em>, 349 U.S. 322 (1955); <em>Media Rights Techs. v. Microsoft</em>, 917 F.3d 1107 (9th Cir. 2019).</p>
-    <p><strong>3. Distinct Parties Under Art. IV § 2 Cl. 1</strong><br><span class="soleProp">RAMIRO E RAMIREZ®</span> is an artificial person (not a State citizen). <span class="livingMan">Ramiro Ezléo Ramirez</span> is a white State citizen of <span class="homeState">Illinois</span> by birth. Per <em>Paul v. Virginia</em>, 75 U.S. 168 (1869); <em>Slaughter-House</em>, 83 U.S. 36 (1873); <em>United States v. Anthony</em>, 24 F.Cas. 829 (1873), the two capacities are distinct and cannot be conflated. The living man was never a party to the prior small claims case.</p>
-    <p><strong>4. Negotiable Instruments / Dishonored Drafts</strong><br>Each draft/notice involves separate dates and obligations. Defendant dishonored them without valid legal excuse. Under UCC / CCC § 3-414, obligation of drawer applies. Defendant cannot claim a lack of damages bars a new action when new damages (impound $900, harm to child and mother) are now established.</p>
-    <p><strong>5. Procedural Defect in Impound Notice</strong><br>The City sent the impound notice to <span class="poaName">Luz Marina Ramirez</span> rather than the owner of record (<span class="trustName">RER TRUST</span>), violating 625 ILCS 5/11-208.7(f)(1). This is a new defect never addressed by any prior court.</p>
-    <p><strong>6. Request for Express Findings</strong><br>If the Court denies this opposition, Plaintiffs request express findings of fact and law on each constitutional and res judicata issue so they may be preserved for appellate review.</p>
-    <div class="sig">
-      <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>,</p>
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, in propria persona</p>
-    </div>
+<!-- PAGE 3: RESPONSE IN OPPOSITION TO MOTION TO DISMISS (RES JUDICATA) -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE UNITED STATES DISTRICT COURT<br>
+    FOR THE NORTHERN DISTRICT OF ILLINOIS<br>
+    WESTERN DIVISION</strong></p>
+    <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span>,</strong> Plaintiff,<br>
+    v.<br>
+    <strong><span class="officer">Officer Sterling Walker (ID 3595)</span>, et al.,</strong> Defendants.</p>
+    <p><strong>Case No.:</strong> _________________________</p>
+  </div>
+  <h2>Response in Opposition to Defendant's Motion to Dismiss — Res Judicata and Claim Preclusion Broken</h2>
+  <p>Plaintiff opposes Defendant's motion to dismiss and shows:</p>
+  <p><strong>1. Meet and Confer Failed (L.R. 7-3)</strong><br>
+  Defendant's counsel never discussed the merits of the complaint, the trust ownership, the Fee Schedule, or the negotiable instruments. A brief phone call does not satisfy the local rule.</p>
+  <p><strong>2. Prior Cases Are Not Preclusive</strong><br>
+  The prior small claims or state cases involved different parties, different dates, different instruments, and state-only causes of action. This federal case introduces the living man <span class="livingMan">Ramiro Ezléo Ramirez</span> as a new party and raises federal § 1983 and § 1985 claims never litigated. <em>Lawlor v. National Screen Service Corp.</em>, 349 U.S. 322 (1955); <em>Media Rights Techs. v. Microsoft</em>, 917 F.3d 1107 (9th Cir. 2019).</p>
+  <p><strong>3. Distinct Parties Under Article IV, Section 2, Clause 1</strong><br>
+  <span class="soleProp">RAMIRO E RAMIREZ®</span> is an artificial person, not a State citizen. <span class="livingMan">Ramiro Ezléo Ramirez</span> is a State citizen of <span class="homeState">Illinois</span> by birth. Under <em>Paul v. Virginia</em>, 75 U.S. 168 (1869), <em>Slaughter-House</em>, 83 U.S. 36 (1873), and <em>United States v. Anthony</em>, 24 F. Cas. 829 (1873), these capacities are distinct and cannot be conflated.</p>
+  <p><strong>4. Distinct Instruments and Damages</strong><br>
+  Each draft or notice involves separate dates and obligations. Defendant dishonored them without valid excuse. Under UCC § 3-414, the obligation of the drawer applies. New damages include the <span class="amountPaid">$900.00</span> impound payment and harm to Plaintiff's children and to <span class="poaName">Luz Marina Ramirez</span>.</p>
+  <p><strong>5. Procedural Defect in Impound Notice</strong><br>
+  The City sent the impound notice to <span class="poaName">Luz Marina Ramirez</span> rather than to the owner of record (<span class="trustName">RER TRUST</span>), violating 625 ILCS 5/11-208.7(f)(1). This defect has never been addressed by any prior court.</p>
+  <p><strong>6. Request for Express Findings</strong><br>
+  If the Court denies this opposition, Plaintiff requests express findings of fact and law on each constitutional and res judicata issue so they may be preserved for appellate review.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, in propria persona</p>
   </div>
 </div>
 
-<!-- DOC 4: NOTICE OF SCRIVENER'S ERROR / JURAT CORRECTION (Todd Hanson move) -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Notice of Scrivener's Error / Correction of Jurat Date</h2>
-    <p><strong>To:</strong> Clerk of Court and All Parties — Case No. <span class="caseNo">2023TR6497</span></p>
-    <p>1. The affiant's notarized document dated <span class="todayDate">December 31, 2026</span> contains a scrivener's error in the jurat year ("24" instead of "26"). The notary's stamp confirms the commission and date of notarization is December 28, 2026.</p>
-    <p>2. This error is clerical only. The affiant hereby corrects the jurat date to December 28, 2026, and requests that the record reflect the correction. This does not change the substance, objections, or standing asserted.</p>
-    <div class="sig">
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br><span class="todayDate">December 31, 2026</span></p>
-    </div>
+<!-- PAGE 4: OMNIBUS NOTICE OF STANDING + FEE SCHEDULE REINTRODUCTION -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+    <p><strong>PEOPLE OF THE STATE OF ILLINOIS,</strong> Plaintiff,<br>
+    v.<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span>,</strong> Defendant.</p>
+  </div>
+  <h2>Omnibus Notice of Standing, Reservation of Rights, and Reintroduction of Lawful Legal Notice and Fee Schedule</h2>
+  <div class="record-box">
+    PRIOR FILING IN THIS MATTER: LAWFUL LEGAL NOTICE AND FEE SCHEDULE<br>
+    Case No.: <span class="caseNo">2023TR6497</span><br>
+    Date Filed: <span class="feeDate">February 27, 2024</span><br>
+    Court: Circuit Court of Winnebago County, Illinois
+  </div>
+  <p><strong>TO ALL COURTS, OFFICERS, AGENTS, AND PARTIES:</strong></p>
+  <p>1. I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, am a living man and a State citizen of <span class="homeState">Illinois</span> by birth under Article IV, Section 2, Clause 1. I am the Owner of the sole proprietorship <span class="soleProp">RAMIRO E RAMIREZ®</span> and Trustee of <span class="trustName">RER TRUST</span> (EIN <span class="trustEIN">99-6307105</span>).</p>
+  <p>2. I stand on the Ninth and Tenth Amendments and the full Bill of Rights.</p>
+  <p>3. My Lawful Legal Notice and Fee Schedule was previously filed in Case No. <span class="caseNo">2023TR6497</span> on <span class="feeDate">February 27, 2024</span>. It is a self-executing contract. Continued engagement without rebuttal constitutes acceptance of the terms and fees.</p>
+  <p><strong>PROHIBITED ACTION / ASSOCIATED FEE:</strong></p>
+  <ul>
+    <li>Violation of Right to Travel in private capacity — <strong>$100,000.00 per minute</strong></li>
+    <li>Violation of 18 U.S.C. § 1001 — <strong>$150,000.00 per occurrence</strong></li>
+    <li>Violation of 18 U.S.C. § 242 — <strong>$150,000.00 per occurrence</strong></li>
+    <li>Violation of 18 U.S.C. § 241 — <strong>$150,000.00 per occurrence</strong></li>
+    <li>Detainment or arrest — <strong>$1,000,000.00 per occurrence</strong></li>
+    <li>Detainment without lawful contract — <strong>$5,000.00 per day</strong></li>
+    <li>Damage to personal property — <strong>5x item value + $30,000.00 per item</strong></li>
+    <li>Seizure of electronic devices — <strong>5x item value + $25,000.00 per item per day</strong></li>
+  </ul>
+  <p>4. The City of Rockford, the Rockford Police Department, and <span class="officer">Officer Sterling Walker (ID 3595)</span> were on notice of this Fee Schedule and continued to engage, detain, and impound trust property without rebuttal. They are in default.</p>
+  <p>5. Notice to principal is notice to agent. Notice to agent is notice to principal. VOID where prohibited by law.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
 </div>
 
-<!-- DOC 5: OMNIBUS NOTICE OF STANDING, DUAL CAPACITY, DIPLOMATIC STATUS, FEE SCHEDULE REINTRODUCTION -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <div class="record-box">
-      PRIOR FEE SCHEDULE FILED IN CASE NO. <span class="caseNo">2023TR6497</span> ON <span class="feeDate">_______________________</span>
-    </div>
-    <h2>Omnibus Notice of Standing, Dual Capacity, Diplomatic Status &amp; Reintroduction of Fee Schedule</h2>
-    <p><strong>TO ALL COURTS, OFFICERS, AGENTS, AND CORPORATE FICTIONS:</strong></p>
-    <p>1. I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, am a living man and white State citizen of <span class="homeState">Illinois</span> by birth under Article IV, Section 2, Clause 1. I am the Owner of the sole proprietorship <span class="soleProp">RAMIRO E RAMIREZ®</span> and Trustee of <span class="trustName">RER TRUST</span> (EIN <span class="trustEIN">99-6307105</span>).</p>
-    <p>2. I am <span class="diplomatTitle">Ambassador at Large, Nation of the Amnesty Coalition for Unity</span>. I claim all rights and immunities attached to my diplomatic status at all times.</p>
-    <p>3. I stand on the Ninth and Tenth Amendments, the full Bill of Rights, and my retained sovereignty as one of the People.</p>
-    <p>4. My Lawful Legal Notice and Fee Schedule was previously filed in Case No. <span class="caseNo">2023TR6497</span> on <span class="feeDate">_______________________</span>. It is a self-executing contract. Continued engagement without rebuttal constitutes acceptance of the terms and fees.</p>
-    <p><strong>PROHIBITED ACTION / ASSOCIATED FEE:</strong></p>
-    <ul class="fee-list">
-      <li>Violation of RIGHT TO TRAVEL in private capacity — <strong>$100,000.00 per minute</strong></li>
-      <li>Violation of 18 U.S.C. § 1001 — <strong>$150,000.00 per occurrence</strong></li>
-      <li>Violation of 18 U.S.C. § 242 — <strong>$150,000.00 per occurrence</strong></li>
-      <li>Violation of 18 U.S.C. § 241 — <strong>$150,000.00 per occurrence</strong></li>
-      <li>Detainment or arrest — <strong>$1,000,000.00 per occurrence</strong></li>
-      <li>Detainment without lawful contract — <strong>$5,000.00 per day</strong></li>
-      <li>Damage to personal property — <strong>5x item value + $30,000.00 per item</strong></li>
-      <li>Seizure of electronic devices — <strong>5x item value + $25,000.00 per item per day</strong></li>
-    </ul>
-    <p>5. The City of Rockford, <span class="agency">Rockford Police Department / City of Rockford</span>, and <span class="officer">Officer Sterling Walker (ID 3595)</span> were on notice of this Fee Schedule and continued to engage, detain, and impound trust property without rebuttal. They are in default.</p>
-    <p>6. Notice to principal is notice to agent. Notice to agent is notice to principal. VOID where prohibited by law.</p>
-    <div class="sig">
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br>
-      Owner, <span class="soleProp">RAMIRO E RAMIREZ®</span> / Trustee of <span class="trustName">RER TRUST</span><br>
-      <span class="diplomatTitle">Ambassador at Large, Nation of the Amnesty Coalition for Unity</span><br>
-      <span class="website">RamiroRamirez.com</span></p>
-    </div>
+<!-- PAGE 5: DEMAND FOR EXPLANATION OF SOVEREIGN CITIZEN + OFFICER BONDS + BODY CAM PRESERVATION -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+    <p><strong>PEOPLE OF THE STATE OF ILLINOIS,</strong> Plaintiff,<br>
+    v.<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span>,</strong> Defendant.</p>
+  </div>
+  <h2>Demand for Explanation of "Sovereign Citizen" Label, Production of Officer Bonds, and Preservation of Body Camera Footage</h2>
+  <p>1. On <span class="incidentDate">December 22, 2026</span>, at <span class="location">Buckley Dr &amp; E State St, Rockford, Illinois</span>, <span class="officer">Officer Sterling Walker (ID 3595)</span> labeled Defendant a "sovereign citizen."</p>
+  <p>2. Defendant demands that Officer Walker state on the record: (a) exactly what he meant by "sovereign citizen"; (b) under what legal authority he applied the label; and (c) whether that label influenced his decision to stop, detain, or impound the vehicle.</p>
+  <p>3. Defendant demands production of the bond number, bond amount, and surety for <span class="officer">Officer Sterling Walker (ID 3595)</span> and all officers present.</p>
+  <p>4. Pursuant to 50 ILCS 706/10-20, this encounter is flagged because a formal complaint has been filed and the encounter resulted in detention. All body-worn camera footage, dashcam footage, CAD records, and incident reports must be preserved for not less than two years. Destruction after notice may constitute spoliation of evidence.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
 </div>
 
-<!-- DOC 6: DEMAND FOR EXPLANATION OF SOVEREIGN CITIZEN LABEL + OFFICER BONDS + FOIA/PRESERVATION -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Demand for Explanation of "Sovereign Citizen" Label, Production of Officer Bonds, and Preservation of Body Camera Footage</h2>
-    <p>1. On <span class="incidentDate">December 22, 2026</span>, at <span class="location">Buckley Dr &amp; E State St, Rockford, Illinois</span>, <span class="officer">Officer Sterling Walker (ID 3595)</span> labeled me a "sovereign citizen."</p>
-    <p>2. I demand that Officer Walker state on the record: (a) exactly what he meant; (b) under what legal authority he applied the label; (c) whether it influenced his decision to stop, detain, or impound the vehicle.</p>
-    <p>3. I demand production of the bond number, bond amount, and surety for <span class="officer">Officer Sterling Walker (ID 3595)</span> and all officers present.</p>
-    <p>4. Pursuant to 50 ILCS 706/10-20, this encounter is flagged because a formal complaint has been filed and the encounter resulted in detention. All body-worn camera, dashcam, CAD records, and incident reports must be preserved for not less than 2 years. Destruction after notice may constitute spoliation.</p>
-    <div class="sig">
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br><span class="todayDate">December 31, 2026</span></p>
-    </div>
+<!-- PAGE 6: NOTICE OF PROCEDURAL DEFECT (LUZ MARINA RAMIREZ) -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>BEFORE THE CITY OF ROCKFORD DEPARTMENT OF LAW<br>
+    ROCKFORD, ILLINOIS</strong></p>
+    <p><strong>Re:</strong> Impoundment of <span class="vehicle">2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417</span><br>
+    <strong>Date of Impoundment:</strong> <span class="incidentDate">December 22, 2026</span></p>
+  </div>
+  <h2>Notice of Procedural Defect — Impoundment Notice Served on Non-Owner</h2>
+  <p>1. The City of Rockford sent the impoundment notice to <strong><span class="poaName">Luz Marina Ramirez</span></strong>, the previous owner listed on the title.</p>
+  <p>2. The vehicle is held by <strong><span class="trustName">RER TRUST</span></strong> (EIN <span class="trustEIN">99-6307105</span>). I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, am the Trustee. <span class="poaName">Luz Marina Ramirez</span> is not the owner of record at the time of impoundment.</p>
+  <p>3. I hold Power of Attorney for <span class="poaName">Luz Marina Ramirez</span> and submit this notice on her behalf and on behalf of the Trust.</p>
+  <p>4. Under 625 ILCS 5/11-208.7(f)(1), notice must be served on the "owner of record." The City failed to serve the actual owner of record. This is a procedural defect requiring the impoundment be overturned and all fees refunded.</p>
+  <p>5. <span class="poaName">Luz Marina Ramirez</span> suffered actual harm: loss of use, forced purchase of a replacement vehicle resembling a taxi, embarrassment, family mockery, and the <span class="amountPaid">$900.00</span> recovery cost.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, Trustee of <span class="trustName">RER TRUST</span>, POA for <span class="poaName">Luz Marina Ramirez</span></p>
   </div>
 </div>
 
-<!-- DOC 7: NOTICE OF PROCEDURAL DEFECT (LUZ MARINA RAMIREZ) -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Notice of Procedural Defect — Impoundment Notice Served on Non-Owner</h2>
-    <p><strong>Re:</strong> Impoundment of <span class="vehicle">2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417</span>, <span class="incidentDate">December 22, 2026</span></p>
-    <p>1. The City of Rockford sent the impoundment notice to <strong><span class="poaName">Luz Marina Ramirez</span></strong>, the previous owner listed on the title.</p>
-    <p>2. The vehicle is held by <strong><span class="trustName">RER TRUST</span></strong> (EIN <span class="trustEIN">99-6307105</span>). I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, am the Trustee. <span class="poaName">Luz Marina Ramirez</span> is not the owner of record at the time of impoundment.</p>
-    <p>3. I hold Power of Attorney for <span class="poaName">Luz Marina Ramirez</span> and submit this notice on her behalf and for the Trust.</p>
-    <p>4. Under 625 ILCS 5/11-208.7(f)(1), notice must be served on the "owner of record." The City failed to serve the actual owner of record. This is a procedural defect requiring the impoundment be overturned and all fees refunded.</p>
-    <p>5. <span class="poaName">Luz Marina Ramirez</span> suffered actual harm: loss of use, forced purchase of a replacement vehicle that looks like a taxi, embarrassment, family mockery, and $900 recovery cost.</p>
-    <div class="sig">
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, Trustee of <span class="trustName">RER TRUST</span>, POA for <span class="poaName">Luz Marina Ramirez</span></p>
-    </div>
+<!-- PAGE 7: MOTION TO COMPEL BODY CAM FOOTAGE -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+    <p><strong>PEOPLE OF THE STATE OF ILLINOIS,</strong> Plaintiff,<br>
+    v.<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span>,</strong> Defendant.</p>
+  </div>
+  <h2>Motion to Compel Production of Body Camera and Dashcam Footage</h2>
+  <p>1. On <span class="incidentDate">December 22, 2026</span>, <span class="officer">Officer Sterling Walker (ID 3595)</span> conducted a traffic stop at <span class="location">Buckley Dr &amp; E State St, Rockford, Illinois</span>.</p>
+  <p>2. Defendant requested body camera and dashcam footage. The City has not produced it.</p>
+  <p>3. Under 50 ILCS 706/10-20, recordings are subject to disclosure when the encounter is flagged—including when a formal complaint has been filed or detention resulted.</p>
+  <p>4. Defendant filed a formal misconduct complaint. The footage is flagged and must be disclosed.</p>
+  <p>5. <strong>Requested Relief:</strong> An order compelling production of all body camera footage, dashcam footage, CAD records, and incident reports from all officers present, including <span class="officer">Officer Sterling Walker (ID 3595)</span>.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
 </div>
 
-<!-- DOC 8: MOTION TO COMPEL BODY CAM FOOTAGE -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Motion to Compel Production of Body Camera and Dashcam Footage</h2>
-    <p>1. On <span class="incidentDate">December 22, 2026</span>, <span class="officer">Officer Sterling Walker (ID 3595)</span> conducted a traffic stop at <span class="location">Buckley Dr &amp; E State St, Rockford, Illinois</span>.</p>
-    <p>2. Plaintiff requested body camera and dashcam footage. The City has not produced it.</p>
-    <p>3. Under 50 ILCS 706/10-20, recordings are subject to disclosure when the encounter is flagged—including when a formal complaint is filed or detention resulted.</p>
-    <p>4. Plaintiff filed a formal misconduct complaint. The footage is flagged and must be disclosed.</p>
-    <p>5. <strong>Requested Relief:</strong> Order compelling production of all body camera and dashcam footage, CAD records, and incident reports from all officers present, including <span class="officer">Officer Sterling Walker (ID 3595)</span>.</p>
-    <div class="sig">
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br><span class="todayDate">December 31, 2026</span></p>
-    </div>
+<!-- PAGE 8: AFFIDAVIT OF TRUTH -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+  </div>
+  <h2>Affidavit of Truth and Statement of Facts</h2>
+  <p><strong>STATE OF ILLINOIS, COUNTY OF <span class="county">WINNEBAGO</span></strong></p>
+  <p>I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, being of sound mind and under penalty of perjury, depose and state:</p>
+  <p>1. On <span class="incidentDate">December 22, 2026</span>, at approximately <span class="incidentTime">11:57 PM</span>, I was operating a <span class="vehicle">2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417</span> near <span class="location">Buckley Dr &amp; E State St, Rockford, Illinois</span>.</p>
+  <p>2. My three children (<span class="children">ages 12, 13, and 18</span>) were present in the vehicle.</p>
+  <p>3. I was stopped by <span class="officer">Officer Sterling Walker (ID 3595)</span>. I presented Department of Transportation and trust paperwork demonstrating the vehicle is trust property held by <span class="trustName">RER TRUST</span> (EIN <span class="trustEIN">99-6307105</span>). I clearly told him the vehicle is trust property and that I was not engaged in commerce.</p>
+  <p>4. He ignored this, insulted me, and repeatedly called me a "sovereign citizen." He admitted he saw another vehicle fly past at high speed and run a red light, but continued to detain and harass me.</p>
+  <p>5. He demanded my keys. I complied under threat of loss, duress, and fear for my safety and the safety of my children.</p>
+  <p>6. My children believed I might be shot or arrested. The vehicle was impounded, and I paid <span class="amountPaid">$900.00</span> to recover it.</p>
+  <p>7. <span class="poaName">Luz Marina Ramirez</span>, for whom I hold Power of Attorney, suffered loss of use, was forced to replace the vehicle with one resembling a taxi, and suffered embarrassment, family mockery, and financial loss.</p>
+  <p>8. I previously filed my Lawful Legal Notice and Fee Schedule in Case No. <span class="caseNo">2023TR6497</span> on <span class="feeDate">February 27, 2024</span>. Defendants were on notice and continued to engage without rebuttal.</p>
+  <p>9. I declare under penalty of perjury that the foregoing is true and correct.</p>
+  <div class="sig">
+    <p>Executed on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, Owner of <span class="soleProp">RAMIRO E RAMIREZ®</span></p>
+    <p style="margin-top:24pt;">Notary Public: ___________________________<br>
+    Commission Expires: _____________________</p>
   </div>
 </div>
 
-<!-- DOC 9: NEGOTIABLE INSTRUMENT / DISHONORED TENDER COMPLAINT (FOR BANK REPO & BRYAN FARRIS STRATEGY) -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Complaint for Conversion, Breach of Qualified Indorsement, and Dishonor of Negotiable Instruments</h2>
-    <p><strong>Plaintiffs:</strong> <span class="soleProp">RAMIRO E RAMIREZ®</span> and <span class="livingMan">Ramiro Ezléo Ramirez</span></p>
-    <p><strong>Defendants:</strong> [Bank / Finance Company / Holder]</p>
-    <p>1. Plaintiff signed a retail installment contract / negotiable instrument "without recourse" — a qualified indorsement under UCC § 3-415, transferring without warranty.</p>
-    <p>2. Defendants treated the signature as an unqualified guarantee and repossessed the vehicle after Plaintiff tendered payment instruments which Defendants dishonored without valid excuse.</p>
-    <p>3. Under UCC § 3-414 and applicable state commercial codes, a drawer/indorser with "without recourse" has no secondary liability. Defendants' dishonor and subsequent repossession constitute conversion and breach of the qualified indorsement.</p>
-    <p>4. Plaintiff has filed prior notices of dishonor and preserved all certified mail receipts. Damages include the value of the vehicle, loss of use, and statutory remedies.</p>
-    <div class="sig">
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, on behalf of <span class="soleProp">RAMIRO E RAMIREZ®</span><br><span class="todayDate">December 31, 2026</span></p>
-    </div>
+<!-- PAGE 9: DEMAND FOR PROOF OF CONTRACT & REBUTTAL OF JURISDICTION -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+  </div>
+  <h2>Demand for Proof of Contract and Rebuttal of Corporate Fiction Jurisdiction</h2>
+  <p>1. The <span class="agency">Rockford Police Department / City of Rockford</span> and the State of <span class="homeState">Illinois</span> are corporations or agents of corporations. I, <span class="livingMan">Ramiro Ezléo Ramirez</span>, a living man and State citizen of <span class="homeState">Illinois</span>, have no contract with them.</p>
+  <p>2. I demand that the Court and all parties produce the written contract, signed by me, that grants jurisdiction over my person or my property.</p>
+  <p>3. I demand that the Court produce the written contract, signed by me, obligating me to abide by the corporate policies and penal codes of the State of <span class="homeState">Illinois</span> or the City of Rockford.</p>
+  <p>4. I demand that the Court rebut, on the record, my standing as a State citizen of <span class="homeState">Illinois</span> and my Ninth and Tenth Amendment rights. If the Court believes I am mistaken, it must refute my position on the record.</p>
+  <p>5. Absent rebuttal and absent a contract, I do not consent to jurisdiction, and all proceedings are void as to my person and property.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
 </div>
 
-<!-- DOC 10: AFFIDAVIT OF TRUTH (NOTARIZABLE) -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Affidavit of Truth and Statement of Facts</h2>
-    <p><strong>STATE OF ILLINOIS, COUNTY OF WINNEBAGO</strong></p>
-    <p>I, <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong>, being of sound mind and under penalty of perjury, depose and state:</p>
-    <p>1. On <span class="incidentDate">December 22, 2026</span>, at approximately <span class="incidentTime">11:57 PM</span>, I was operating a <span class="vehicle">2006 Lexus GX470, IL Plate EB41194, VIN JTJBT20X960107417</span> near <span class="location">Buckley Dr &amp; E State St, Rockford, Illinois</span>.</p>
-    <p>2. My three children (<span class="children">ages 12, 13, and 18</span>) were present.</p>
-    <p>3. I was stopped by <span class="officer">Officer Sterling Walker (ID 3595)</span>. I presented DOT and trust paperwork demonstrating the vehicle is trust property held by <span class="trustName">RER TRUST</span> (EIN <span class="trustEIN">99-6307105</span>). I clearly told him the vehicle is trust property and I was not engaged in commerce.</p>
-    <p>4. He ignored this, insulted me, and repeatedly called me a "sovereign citizen." He admitted he saw another vehicle fly past at high speed and run a red light, but continued to detain and harass me.</p>
-    <p>5. He demanded my keys. I complied under threat of loss, duress, and fear for my safety and the safety of my children.</p>
-    <p>6. My children believed I might be shot or arrested. The vehicle was impounded; I paid <span class="amountPaid">$900.00</span> to recover it.</p>
-    <p>7. <span class="poaName">Luz Marina Ramirez</span>, for whom I hold POA, suffered grave harm: loss of use, replacement with a taxi-looking vehicle, embarrassment, mockery, and financial loss.</p>
-    <p>8. I previously filed my Lawful Legal Notice and Fee Schedule in Case No. <span class="caseNo">2023TR6497</span> on <span class="feeDate">_______________________</span>. Defendants were on notice and continued to engage without rebuttal.</p>
-    <p>9. I declare under penalty of perjury that the foregoing is true and correct.</p>
-    <div class="sig">
-      <p>Executed on <span class="todayDate">December 31, 2026</span>.</p>
-      <p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br>
-      Owner, <span class="soleProp">RAMIRO E RAMIREZ®</span></p>
-      <p style="margin-top:20px;">Notary Public: ___________________________<br>Commission Expires: _____________________</p>
-    </div>
+<!-- PAGE 10: DEMAND FOR JURY OF PEERS + PUBLIC OPINION NOTICE -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+  </div>
+  <h2>Demand for Jury of Peers and Notice to the Court of Public Opinion</h2>
+  <p>1. I demand a jury of my peers—individuals who understand the distinction between State citizenship and Fourteenth Amendment federal citizenship and can evaluate my claims without prejudice.</p>
+  <p>2. I demand that jurors not be mixed by skin color or presumed to be peers by appearance.</p>
+  <p>3. I place the court of public opinion on notice of these proceedings. My brothers and sisters may submit complaints at <span class="website">RamiroRamirez.com</span>.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
 </div>
 
-<!-- DOC 11: DEMAND FOR PROOF OF CONTRACT & REBUTTAL OF JURISDICTION -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Demand for Proof of Contract and Rebuttal of Corporate Fiction Jurisdiction</h2>
-    <p>1. The <span class="agency">Rockford Police Department / City of Rockford</span> and the State of <span class="homeState">Illinois</span> are corporations or agents of corporations. I, <span class="livingMan">Ramiro Ezléo Ramirez</span>, a living man and State citizen of <span class="homeState">Illinois</span>, have no contract with them.</p>
-    <p>2. I demand that the Court and all parties produce the written contract, signed by me, that grants jurisdiction over my person or my property.</p>
-    <p>3. I demand that the Court produce the written contract, signed by me, obligating me to abide by the corporate policies and penal codes of the State of <span class="homeState">Illinois</span> or City of Rockford.</p>
-    <p>4. I demand that the Court rebut, on the record, my standing as a white State citizen of <span class="homeState">Illinois</span>, my Ninth/Tenth Amendment rights, my diplomatic status as <span class="diplomatTitle">Ambassador at Large, Nation of the Amnesty Coalition for Unity</span>. If the Court believes I am mistaken, it must refute my position on the record.</p>
-    <p>5. Absent rebuttal and absent a contract, I do not consent to jurisdiction, and all proceedings are void as to my person and property.</p>
-    <div class="sig"><p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong><br><span class="todayDate">December 31, 2026</span></p></div>
+<!-- PAGE 11: NOTICE OF PRIOR HARASSMENT / PATTERN OF RETALIATION -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
+  </div>
+  <h2>Notice of Prior Harassment, Selective Enforcement, and Pattern of Retaliation</h2>
+  <p>1. The events of <span class="incidentDate">December 22, 2026</span> are not isolated. They continue a pattern of harassment and selective enforcement against <span class="livingMan">Ramiro Ezléo Ramirez</span> following prior filings in Case No. <span class="caseNo">2023TR6497</span>.</p>
+  <p>2. In Case No. 2023TR6497, Affidavits, Rebuttals, a Fee Schedule, and a Writ of Habeas Corpus Challenging Venue (February 27, 2024) were filed, along with a Response to Tickets under protest and duress (May 20, 2024) regarding tickets 10423313 and 10423312 (issued May 19, 2024). All made clear that the person and vehicles were not engaged in commerce and that rights were reserved.</p>
+  <p>3. Despite notice, <span class="officer">Officer Sterling Walker (ID 3595)</span> stopped the vehicle, ignored trust property documentation, labeled Defendant a "sovereign citizen," ignored another speeding vehicle that ran a red light, and impounded the vehicle by force.</p>
+  <p>4. Selective enforcement—stopping a State citizen while ignoring the actual traffic violator—demonstrates arbitrary targeting and continued harassment.</p>
+  <div class="sig">
+    <p>Respectfully submitted on <span class="todayDate">December 31, 2026</span>.</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
 </div>
 
-<!-- DOC 12: DEMAND FOR JURY OF PEERS + PUBLIC OPINION NOTICE -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Demand for Jury of Peers and Notice to the Court of Public Opinion</h2>
-    <p>1. I demand a jury of my peers—individuals who understand the distinction between State citizenship and 14th Amendment federal citizenship and can evaluate my claims without prejudice.</p>
-    <p>2. I demand that jurors not be mixed by skin color or presumed peers by appearance. A jury of my peers is a jury aware of the two citizenship classes.</p>
-    <p>3. I place the world court and the court of public opinion on notice. My brothers and sisters may submit complaints at <span class="website">RamiroRamirez.com</span>.</p>
-    <div class="sig"><p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p></div>
+<!-- PAGE 12: EVIDENCE LOG & CHAIN OF CUSTODY -->
+<div class="page">
+  <button class="btn-print-one" onclick="printOne(this)">Print This Page</button>
+  <div class="caption">
+    <p><strong>IN THE CIRCUIT COURT OF THE SEVENTEENTH JUDICIAL CIRCUIT<br>
+    WINNEBAGO COUNTY, ILLINOIS</strong></p>
+    <p><strong>Case No.: <span class="caseNo">2023TR6497</span></strong></p>
   </div>
-</div>
-
-<!-- DOC 13: NOTICE OF PRIOR HARASSMENT / PATTERN OF RETALIATION -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Notice of Prior Harassment, Selective Enforcement, and Pattern of Retaliation</h2>
-    <p>1. The events of <span class="incidentDate">December 22, 2026</span> are not isolated. They continue a pattern of harassment and selective enforcement against <span class="livingMan">Ramiro Ezléo Ramirez</span> following prior filings in Case No. <span class="caseNo">2023TR6497</span>.</p>
-    <p>2. In 2023TR6497, Affidavits, Rebuttals, a Fee Schedule, and a Writ of Habeas Corpus Challenging Venue (Feb 27, 2024) were filed, plus a Response to Tickets under protest and duress (May 20, 2024) regarding tickets 10423313 and 10423312 (May 19, 2024). All made clear that the person and vehicles were not engaged in commerce and that rights were reserved.</p>
-    <p>3. Despite notice, <span class="officer">Officer Sterling Walker (ID 3595)</span> stopped the vehicle, ignored trust property, labeled Plaintiff "sovereign citizen," ignored another speeding vehicle that ran a red light, and impounded the vehicle by force.</p>
-    <p>4. Selective enforcement—stopping a white State citizen while ignoring the actual traffic violator—demonstrates arbitrary targeting and harassment.</p>
-    <div class="sig"><p><strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p></div>
+  <h2>Evidence Log and Chain of Custody Sheet</h2>
+  <p><strong>Incident:</strong> <span class="incidentDate">December 22, 2026</span> — <span class="officer">Officer Sterling Walker (ID 3595)</span> — <span class="location">Buckley Dr &amp; E State St, Rockford, IL</span></p>
+  <p><strong>Prepared by:</strong> <span class="livingMan">Ramiro Ezléo Ramirez</span> on <span class="todayDate">December 31, 2026</span></p>
+  <table>
+    <tr><th>#</th><th>Item</th><th>Date / Source</th><th>Stored Where</th></tr>
+    <tr><td>1</td><td>Citation 10595962 (Uninsured)</td><td>12/22/2026 / Walker</td><td>Original + copy</td></tr>
+    <tr><td>2</td><td>Citation 10595963 (Suspended License)</td><td>12/22/2026 / Walker</td><td>Original + copy</td></tr>
+    <tr><td>3</td><td>Citation 10595964 (Improper Lane Usage)</td><td>12/22/2026 / Walker</td><td>Original + copy</td></tr>
+    <tr><td>4</td><td>Impound Notice to Luz Marina Ramirez</td><td>City of Rockford</td><td>Original + copy</td></tr>
+    <tr><td>5</td><td>Certification of Trust (RER TRUST), notarized Dec 18, 2026</td><td>Notary Makesha R Traylor</td><td>Original + copy</td></tr>
+    <tr><td>6</td><td>DOT Non-Commercial Registration / Trust Paperwork</td><td>On scene 12/22/2026</td><td>Original + copy</td></tr>
+    <tr><td>7</td><td>POA for Luz Marina Ramirez</td><td>Personal records</td><td>Original + copy</td></tr>
+    <tr><td>8</td><td>SNAP Benefits Proof (for IFP / Fee Waiver)</td><td>IDHS</td><td>Original + copy</td></tr>
+    <tr><td>9</td><td>Receipt of $900 impound payment</td><td>12/2026</td><td>Original + copy</td></tr>
+    <tr><td>10</td><td>Prior case filings 2023TR6497 (2024 responses, habeas, Fee Schedule)</td><td>Court records</td><td>Copies</td></tr>
+  </table>
+  <div class="sig">
+    <p>Certified true and correct by:</p>
+    <p>_____________________________________<br>
+    <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p>
   </div>
-</div>
-
-<!-- DOC 14: EVIDENCE LOG & CHAIN OF CUSTODY -->
-<div class="doc">
-  <div class="doc-inner clearfix">
-    <button class="btn-print-doc" onclick="printSingle(this)">Print This Page</button>
-    <div class="firm-header"><div class="firm">RAMIREZ &amp; Ramírez</div><div class="notfiction">attorneys in fact — NOT FICTION</div></div>
-    <h2>Evidence Log and Chain of Custody Sheet</h2>
-    <p><strong>Incident:</strong> <span class="incidentDate">December 22, 2026</span> — <span class="officer">Officer Sterling Walker (ID 3595)</span> — <span class="location">Buckley Dr &amp; E State St, Rockford, IL</span></p>
-    <p><strong>Prepared by:</strong> <span class="livingMan">Ramiro Ezléo Ramirez</span> on <span class="todayDate">December 31, 2026</span></p>
-    <table style="width:100%; border-collapse:collapse; font-size:9pt; margin-top:8px;">
-      <tr style="background:#eee;"><th style="border:1px solid #000; padding:4px;">#</th><th style="border:1px solid #000; padding:4px;">Item</th><th style="border:1px solid #000; padding:4px;">Date/Source</th><th style="border:1px solid #000; padding:4px;">Stored</th></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">1</td><td style="border:1px solid #000; padding:4px;">Citation 10595962 (Uninsured)</td><td style="border:1px solid #000; padding:4px;">12/22/2026 / Walker</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">2</td><td style="border:1px solid #000; padding:4px;">Citation 10595963 (Suspended License)</td><td style="border:1px solid #000; padding:4px;">12/22/2026 / Walker</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">3</td><td style="border:1px solid #000; padding:4px;">Citation 10595964 (Improper Lane Usage)</td><td style="border:1px solid #000; padding:4px;">12/22/2026 / Walker</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">4</td><td style="border:1px solid #000; padding:4px;">Impound Notice to Luz Marina Ramirez</td><td style="border:1px solid #000; padding:4px;">City of Rockford</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">5</td><td style="border:1px solid #000; padding:4px;">Certification of Trust (RER TRUST), notarized Dec 18, 2026</td><td style="border:1px solid #000; padding:4px;">Notary Makesha R Traylor</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">6</td><td style="border:1px solid #000; padding:4px;">DOT Non-Commercial Registration / Trust Paperwork</td><td style="border:1px solid #000; padding:4px;">On scene 12/22/2026</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">7</td><td style="border:1px solid #000; padding:4px;">POA for Luz Marina Ramirez</td><td style="border:1px solid #000; padding:4px;">Personal records</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">8</td><td style="border:1px solid #000; padding:4px;">SNAP Benefits Proof (for IFP / Fee Waiver)</td><td style="border:1px solid #000; padding:4px;">IDHS</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">9</td><td style="border:1px solid #000; padding:4px;">Receipt of $900 impound payment</td><td style="border:1px solid #000; padding:4px;">12/2026</td><td style="border:1px solid #000; padding:4px;">Original + copy</td></tr>
-      <tr><td style="border:1px solid #000; padding:4px;">10</td><td style="border:1px solid #000; padding:4px;">Prior case filings 2023TR6497 (2024 responses, habeas, Fee Schedule)</td><td style="border:1px solid #000; padding:4px;">Court records</td><td style="border:1px solid #000; padding:4px;">Copies</td></tr>
-    </table>
-    <div class="sig"><p>Certified true and correct by: <strong><span class="livingMan">Ramiro Ezléo Ramirez</span></strong></p></div>
-  </div>
-</div>
-
 </div>
 
 <script>
-const fields = ['livingMan','soleProp','homeState','trustName','trustEIN','trustee','diplomatTitle','caseNo','feeDate','incidentDate','incidentTime','location','officer','agency','vehicle','amountPaid','children','poaName','todayDate','address','phone','email','website'];
+const fields = ['livingMan','soleProp','homeState','county','trustName','trustEIN','caseNo','feeDate','incidentDate','incidentTime','location','officer','agency','vehicle','amountPaid','children','poaName','todayDate','address','phone','email','website'];
 
 function sync() {
   fields.forEach(f => {
-    const inp = document.getElementById(f);
-    if (!inp) return;
-    const val = inp.value;
-    document.querySelectorAll('.' + f).forEach(el => el.textContent = val);
+    const el = document.getElementById(f);
+    if (!el) return;
+    const val = el.value;
+    document.querySelectorAll('.' + f).forEach(span => { span.textContent = val; });
   });
 }
-fields.forEach(f => { const el = document.getElementById(f); if (el) el.addEventListener('input', sync); });
-
-function saveMaster() {
+fields.forEach(f => {
+  const el = document.getElementById(f);
+  if (el) el.addEventListener('input', sync);
+});
+function saveData() {
   const data = {};
-  fields.forEach(f => { const el = document.getElementById(f); if (el) data[f] = el.value; });
-  localStorage.setItem('ramirezMasterV5', JSON.stringify(data));
-  document.getElementById('saveStatus').textContent = '✓ Master data saved locally.';
+  fields.forEach(f => {
+    const el = document.getElementById(f);
+    if (el) data[f] = el.value;
+  });
+  localStorage.setItem('courtPackageData', JSON.stringify(data));
+  alert('Data saved locally.');
 }
-function loadMaster() {
-  const saved = localStorage.getItem('ramirezMasterV5');
+function loadData() {
+  const saved = localStorage.getItem('courtPackageData');
   if (saved) {
     const data = JSON.parse(saved);
-    Object.keys(data).forEach(f => { const el = document.getElementById(f); if (el) el.value = data[f]; });
+    Object.keys(data).forEach(f => {
+      const el = document.getElementById(f);
+      if (el) el.value = data[f];
+    });
     sync();
   }
 }
-function toggleFirmHeader() {
-  document.body.classList.toggle('no-internal-header');
-  alert('Firm header toggled. When OFF, print has NO internal letterhead (use preprinted letterhead or clean paper). When ON, internal firm header prints.');
-}
-function printSingle(btn) {
-  const doc = btn.closest('.doc');
-  const all = document.querySelectorAll('.doc');
-  all.forEach(d => { if (d !== doc) d.style.display = 'none'; });
-  const controls = document.querySelector('.controls');
-  const h1 = document.querySelector('h1');
-  const prevC = controls.style.display, prevH = h1.style.display;
-  controls.style.display = 'none'; h1.style.display = 'none';
+function printOne(btn) {
+  const page = btn.closest('.page');
+  const all = document.querySelectorAll('.page');
+  all.forEach(p => { if (p !== page) p.style.display = 'none'; });
+  const controls = document.querySelector('.app-controls');
+  const prev = controls.style.display;
+  controls.style.display = 'none';
   window.print();
-  all.forEach(d => d.style.display = 'block');
-  controls.style.display = prevC; h1.style.display = prevH;
+  all.forEach(p => p.style.display = 'block');
+  controls.style.display = prev;
 }
-loadMaster(); sync();
+loadData();
+sync();
 </script>
 </body>
 </html>
